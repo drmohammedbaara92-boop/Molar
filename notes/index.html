@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progress Notes</title>
+<meta name="theme-color" content="#0e7c74">
+<meta name="description" content="اكتب الـ progress note لكل حالة بأسلوب كل دكتور.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   a calm clinic desk: short Jordanian labels, English clinical text, nothing decorative
+   IDEA    the patient file's progress-note sheet, filled in as you tick what you did
+   PICTURE the ruled note sheet itself, live beside the form, with a red margin like the clinic paper
+   COLOUR  white desk, ink, clinic teal #0e7c74, sheet rules in pale blue, a red margin line
+   LAYOUT  tabs, then form + sticky sheet side by side from 980px; on a phone the sheet follows the form */
+:root{color-scheme:light dark;--bg:#f5f8f7;--card:#fff;--ink:#15201e;--mut:#5b6a67;--line:#dfe8e5;--soft:#eef5f3;--acc:#0e7c74;--onacc:#fff;--accs:#dff1ee;--bad:#b42318;--paper:#fff;--rule:#e4ecf5;--margin:#f0b4b4}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#f5f8f7,#0d1312);--card:light-dark(#fff,#141c1b);--ink:light-dark(#15201e,#e6efed);--mut:light-dark(#5b6a67,#9eaeaa);--line:light-dark(#dfe8e5,#25312f);--soft:light-dark(#eef5f3,#18221f);--acc:light-dark(#0e7c74,#46c4b5);--onacc:light-dark(#fff,#04201c);--accs:light-dark(#dff1ee,#16332f);--bad:light-dark(#b42318,#ff8a80);--paper:light-dark(#fff,#111918);--rule:light-dark(#e4ecf5,#1d2927);--margin:light-dark(#f0b4b4,#6a3434)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3.5vw,14px) 110px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0 8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}
+.brand b{display:block;font-size:18px;line-height:1.2;direction:ltr;text-align:right}.brand small{display:block;color:var(--mut);font-size:13px}
+.sp{flex:1}
+.inst{min-height:40px;padding:0 14px;border-radius:12px;background:var(--acc);color:var(--onacc);font-weight:600;font-size:14px;white-space:nowrap}.inst[hidden]{display:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs a{min-height:42px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;text-decoration:none;font-weight:600;font-size:15px;color:var(--mut)}
+.tabs a.on{background:var(--accs);color:var(--acc)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px}
+h2{font-size:20px;line-height:1.25;margin:0}
+.lead{color:var(--mut);margin:0 0 14px;max-width:62ch}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px clamp(14px,2vw,20px);margin-bottom:14px}
+.card>h2{margin-bottom:10px}
+.btn{min-height:44px;padding:9px 16px;border-radius:12px;font-weight:600;background:var(--card);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn.bad{color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:default}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}
+/* fields */
+.fld{display:block;margin:12px 0 0}
+.fl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:5px;direction:ltr;text-align:right}
+.fl small{font-weight:500}
+input[type=text],input[type=search],input[type=date],select,textarea{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px;font-size:16px}
+textarea{min-height:76px;resize:vertical;line-height:1.5}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.unit{position:relative}.unit input{padding-left:46px}.unit i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:14px;direction:ltr}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.c{min-height:42px;padding:6px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:500;line-height:1.3}
+.c.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.c.sm{min-height:36px;font-size:13px;padding:4px 11px}
+.tg{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;text-align:start;padding:6px 0;font-size:15px;direction:ltr;justify-content:flex-end}
+.tg .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;order:2}
+.tg.on .bx{background:var(--acc);border-color:var(--acc)}
+.tg.on .bx::after{content:"";width:11px;height:6px;border:solid var(--onacc);border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+.trow{display:flex;gap:8px}.trow input{flex:1}
+.can{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.3fr) 44px;gap:6px;margin-top:6px;direction:ltr}
+.can input{min-height:42px;padding:6px 8px;font-size:15px}
+.can .x{width:44px;height:42px;border-radius:10px;color:var(--mut);border:1px solid var(--line)}
+.canh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.3fr) 44px;gap:6px;font-size:12px;color:var(--mut);direction:ltr;margin-top:4px}
+/* composer */
+.comp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.pv{position:sticky;top:12px}
+.pv .paper{max-height:calc(100vh - 210px);overflow:auto}
+.pvh{display:flex;align-items:end;gap:10px;margin-bottom:10px}.pvh label{flex:1}
+.paper{margin:0;white-space:pre-wrap;direction:ltr;text-align:left;font:15px/28px "IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);background-color:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--rule) 27px 28px);background-position:0 14px;padding:14px 16px 18px 46px;border-radius:14px;border:1px solid var(--line);position:relative;min-height:220px;overflow-wrap:anywhere;box-shadow:0 1px 0 var(--line)}
+.paper::before{content:"";position:absolute;top:0;bottom:0;left:32px;width:2px;background:var(--margin)}
+.paper.sm{min-height:0;font-size:14px;line-height:26px;background-image:repeating-linear-gradient(to bottom,transparent 0 25px,var(--rule) 25px 26px)}
+.pva{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.pva .btn{flex:1}
+.casechip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--accs);border-radius:14px;padding:8px 12px;margin-bottom:14px;font-size:14px}
+.casechip a{font-weight:700}
+.dock{display:none}
+/* cases */
+.filters{display:grid;gap:10px;margin:4px 0 14px}
+.cases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.case{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-top:4px solid var(--c);height:100%}
+.case .cc{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.case b{font-size:18px;direction:ltr}
+.chip{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.case .cl{font-weight:600;margin-top:4px;direction:ltr;text-align:right}
+.case .cm{font-size:13px;color:var(--mut);margin-top:6px}
+.case .cn{font-size:13px;margin-top:2px}
+.empty{color:var(--mut);padding:18px 0}
+.note{margin-bottom:16px}
+.note header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.note header b{font-weight:700}
+/* styles */
+.stl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.stl .card{margin:0;display:flex;flex-direction:column;gap:10px}
+.stl .paper{flex:1;max-height:230px;overflow:hidden}
+.def{color:var(--acc);font-size:12px;font-weight:700}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 44px;gap:6px;align-items:center;margin-top:6px;direction:ltr}
+.rep .x{width:44px;height:44px;border-radius:10px;color:var(--mut);border:1px solid var(--line)}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+/* sheet + toast */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(5,14,12,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.sheet[hidden]{display:none}
+.sheet .in{background:var(--card);border-radius:20px;width:min(640px,100%);max-height:88vh;overflow:auto;padding:18px}
+.sheet h2{margin-bottom:8px}
+.tc{direction:ltr;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:10px 0}
+.tc.pri{grid-template-columns:repeat(10,minmax(0,1fr))}
+.tc button{min-height:40px;border-radius:9px;border:1.5px solid var(--line);font-size:13px;font-weight:600;padding:0}
+.tc button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.tc .gap{border-left:2px solid var(--mut)}
+.tl{display:flex;justify-content:space-between;direction:ltr;font-size:12px;color:var(--mut)}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1}
+.foot{color:var(--mut);font-size:13px;text-align:center;margin-top:26px}
+@media(max-width:980px){.comp,.ed{grid-template-columns:minmax(0,1fr)}.pv{position:static}.pv .paper{max-height:none}
+  .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:8px;padding:10px max(3.5vw,14px) calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+  .dock .btn{flex:1}}
+@media(max-width:600px){.tabs a{padding:0 11px;font-size:14px}.can,.canh{grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.1fr) 40px}.can .x{width:40px}.tc{grid-template-columns:repeat(8,minmax(0,1fr))}.tc.pri{grid-template-columns:repeat(5,minmax(0,1fr))}.tc .gap{border-left-width:1.5px}.tl span:first-child,.tl span:last-child{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#cases">
+      <span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.5 3h8l4 4v13a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1.5 6v1.6h8V9H8Zm0 3.6v1.6h8v-1.6H8Zm0 3.6v1.6h5.2v-1.6H8Z"/></svg></span>
+      <span><b>Progress Notes</b><small>النوت زي ما بدّه الدكتور</small></span>
+    </a>
+    <span class="sp"></span>
+    <button class="inst" id="inst" hidden>نزّله كتطبيق</button>
+  </header>
+  <nav class="tabs" id="tabs">
+    <a href="#cases" data-v="cases">الحالات</a>
+    <a href="#new" data-v="new">نوت جديد</a>
+    <a href="#styles" data-v="styles">أساليب الدكاترة</a>
+    <a href="#settings" data-v="settings">الإعدادات</a>
+  </nav>
+  <main id="app"></main>
+  <p class="foot">كل إشي بينحفظ على جهازك بس. اكتب رقم الملف أو أول حروف الاسم بدل اسم المريض.</p>
+</div>
+<div class="sheet" id="sheet" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/* ---------- progress-note engine: procedures, note items, output styles ---------- */
+const has=v=>Array.isArray(v)?v.length>0:v!==undefined&&v!==null&&v!==false&&String(v).trim()!=='';
+const cap=s=>s?String(s)[0].toUpperCase()+String(s).slice(1):'';
+const lc1=s=>{s=String(s||'').trim();return /^[A-Z][a-z]/.test(s)?s[0].toLowerCase()+s.slice(1):s};
+const end=s=>{s=String(s).trim();return !s||/[.!?:]$/.test(s)?s:s+'.'};
+const list=a=>{a=(a||[]).filter(Boolean);return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]};
+const tpl=(t,v)=>typeof t==='function'?t(v):String(t).replace(/\{v\}/g,v).replace(/\{V\}/g,cap(v));
+const I=(o,s,l,v,n,key)=>({o,s,l,v,n:end(n),key});
+
+const CL=[
+ {id:'dx',en:'Diagnosis',ar:'التشخيص'},
+ {id:'op',en:'Operative',ar:'الترميمي'},
+ {id:'en',en:'Endodontics',ar:'العصب'},
+ {id:'fp',en:'Fixed prosthodontics',ar:'الثابت'},
+ {id:'rp',en:'Removable prosthodontics',ar:'المتحرك'},
+ {id:'pe',en:'Periodontics',ar:'اللثة'},
+ {id:'su',en:'Oral surgery',ar:'الجراحة'},
+ {id:'pd',en:'Pediatric dentistry',ar:'الأطفال'}];
+
+/* teeth: stored as FDI numbers, written in the style's notation */
+const VALID=new Set([...[1,2,3,4].flatMap(q=>[1,2,3,4,5,6,7,8].map(u=>q*10+u)),...[5,6,7,8].flatMap(q=>[1,2,3,4,5].map(u=>q*10+u))]);
+const parseTeeth=s=>[...new Set((String(s||'').match(/\d{2}/g)||[]).map(Number).filter(n=>VALID.has(n)))];
+function toothName(n,not){
+  const q=Math.floor(n/10),u=n%10;
+  if(not==='uni'){const r=q===1?9-u:q===2?8+u:q===3?25-u:q===4?24+u:q===5?'ABCDE'[5-u]:q===6?'FGHIJ'[u-1]:q===7?'KLMNO'[5-u]:'PQRST'[u-1];return '#'+r}
+  if(not==='pal')return ['','UR','UL','LL','LR','UR','UL','LL','LR'][q]+(q>4?'ABCDE'[u-1]:u);
+  return '#'+n;
+}
+const teeth=(a,not)=>(a||[]).map(n=>toothName(n,not)).join(', ');
+
+/* procedure field helpers: k key, t type, l label, o options, n narrative, s SOAP part, r order */
+const ch=(k,l,o,x)=>Object.assign({k,t:'ch',l,o},x);
+const mu=(k,l,o,x)=>Object.assign({k,t:'mu',l,o},x);
+const tx=(k,l,x)=>Object.assign({k,t:'tx',l},x);
+const ar=(k,l,x)=>Object.assign({k,t:'ar',l},x);
+const nu=(k,l,unit,x)=>Object.assign({k,t:'nu',l,unit},x);
+const bo=(k,l,n,x)=>Object.assign({k,t:'bo',l,n},x);
+const TOOTH=(x)=>Object.assign({k:'tooth',t:'tooth',l:'Tooth',no:1},x);
+const CAN=(mode)=>({k:'canals',t:'ca',l:'Canals',mode,no:1});
+
+const MATRIX={'sectional matrix + wedge':'Sectional matrix and wedge placed.','Tofflemire matrix + wedge':'Tofflemire matrix and wedge placed.','Mylar strip':'Mylar strip placed.'};
+const TEMP={'Cavit':'Access sealed with Cavit.','IRM':'Access sealed with IRM.','GIC':'Access sealed with GIC.','cotton pellet + Cavit':'Cotton pellet and Cavit placed.'};
+const PULP=['normal pulp','reversible pulpitis','symptomatic irreversible pulpitis','asymptomatic irreversible pulpitis','pulp necrosis','previously treated','previously initiated'];
+const PERI=['normal apical tissues','symptomatic apical periodontitis','asymptomatic apical periodontitis','acute apical abscess','chronic apical abscess'];
+const CROWN={'PFM':'PFM','zirconia':'zirconia','lithium disilicate (e.max)':'lithium disilicate (e.max)','full metal':'full metal','full-contour zirconia':'full-contour zirconia'};
+const OHI=['modified Bass brushing','flossing','interdental brushes','tongue cleaning'];
+const arches=a=>!has(a)?'':a.length>1?'upper and lower arches':a[0]+' arch';
+
+function prep(d){
+  const rm={'primary caries':'Caries removed','secondary caries':'Old restoration and secondary caries removed','fractured restoration':'Fractured restoration removed','old restoration (replacement)':'Old restoration removed','non-carious lesion':'Lesion prepared'}[d.why];
+  if(!rm&&!d.depth)return [];
+  return [I(60,'P','Preparation',[rm,d.depth&&d.depth+' depth'].filter(Boolean).join(', '),`${rm||'Cavity prepared'}${d.depth?` (${d.depth} depth)`:''}`)];
+}
+function diag(d){
+  const a=[d.pulp,d.peri].filter(Boolean);
+  return a.length?[I(40,'A','Diagnosis',cap(a.join(' / ')),'Diagnosis: '+a.join(' with '),'dx')]:[];
+}
+function canals(d,mode){
+  const cs=(d.canals||[]).filter(c=>c&&(c.n||c.wl||c.s));if(!cs.length)return [];
+  const mm=c=>c.wl?c.wl+' mm':'';
+  if(mode==='wl'){
+    const WLM={'apex locator':'apex locator','radiograph':'radiograph','apex locator + radiograph':'apex locator and confirmed radiographically'}[d.wlm];
+    return [I(61,'P','Working length',cs.map(c=>[c.n,mm(c),c.r&&`(${c.r})`].filter(Boolean).join(' ')).join(', ')+(WLM?` – ${d.wlm}`:''),
+      `Canals located: ${list(cs.map(c=>c.n).filter(Boolean))}. Working length${cs.length>1?'s':''}${WLM?' determined by '+WLM:''}: ${cs.map(c=>[c.n,mm(c),c.r&&`(ref. ${c.r})`].filter(Boolean).join(' ')).join(', ')}`)];
+  }
+  const L=mode==='shape'?'MAF':'Master cones';
+  return [I(62,'P',L,cs.map(c=>[c.n,c.s,c.wl&&'@ '+mm(c)].filter(Boolean).join(' ')).join(', '),
+    (mode==='shape'?'Canals cleaned and shaped: ':'Master cones: ')+cs.map(c=>[c.n,c.s&&(mode==='shape'?'to '+c.s:c.s),c.wl&&'at '+mm(c)].filter(Boolean).join(' ')).join(', '))];
+}
+
+const PR=[
+ /* ---- diagnosis ---- */
+ {id:'dx-exam',c:'dx',en:'Examination & treatment plan',ownDx:1,
+  sum:()=>['Comprehensive examination and treatment planning','Comprehensive examination and treatment planning done'],
+  f:[ar('hpi','History of present illness',{s:'S',r:21,n:'HPI: {v}'}),
+     tx('eo','Extra-oral exam',{ph:'NAD',s:'O',r:30,n:'Extra-oral examination: {v}'}),
+     ar('io','Intra-oral exam',{ph:'e.g. deep caries #36, generalized calculus',s:'O',r:31,n:'Intra-oral examination: {v}'}),
+     mu('rad','Radiographs',['PA','bitewing','OPG','occlusal','CBCT'],{s:'O',r:32,n:v=>`${cap(list(v))} radiograph${v.length>1?'s':''} taken`}),
+     tx('radf','Radiographic findings',{s:'O',r:33,n:'Radiographic findings: {v}'}),
+     ar('dx','Diagnosis',{s:'A',r:40,n:'Diagnosis: {v}'}),
+     ar('plan','Treatment plan',{r:55,n:'Treatment plan: {v}'})],
+  next:['Start treatment according to the plan']},
+ {id:'dx-emer',c:'dx',en:'Emergency visit',la:1,post:1,rx:1,ownDx:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Emergency visit${t?' – '+t:''}`,`Emergency visit${t?' for '+t:''}`]},
+  f:[TOOTH({multi:1}),ar('find','Findings',{s:'O',r:30,n:'Findings: {v}'}),ar('dx','Diagnosis',{s:'A',r:40,n:'Diagnosis: {v}'}),ar('tx','Treatment given',{r:60,n:'Treatment: {v}'})],
+  next:['Definitive treatment']},
+
+ /* ---- operative ---- */
+ {id:'op-comp',c:'op',en:'Composite restoration',la:1,iso:1,
+  sum:(d,x)=>{const w=[d.cls&&'Class '+d.cls,has(d.surf)&&`(${d.surf.join('')})`,'composite restoration'].filter(Boolean).join(' '),t=x.t(d.tooth);return [cap(w)+(t?', '+t:''),cap(w)+(t?' on '+t:'')]},
+  f:[TOOTH(),ch('cls','Class',['I','II','III','IV','V','VI'],{no:1}),mu('surf','Surfaces',['M','O','D','B','L','P','I'],{no:1}),
+     ch('why','Indication',['primary caries','secondary caries','fractured restoration','old restoration (replacement)','non-carious lesion'],{s:'A',r:40,n:'Indication: {v}'}),
+     ch('depth','Depth',['shallow','moderate','deep'],{no:1}),
+     ch('liner','Liner / base',['none','calcium hydroxide','RMGI','GIC','TheraCal LC'],{skip:['none'],r:61,n:'{V} liner placed'}),
+     ch('etch','Adhesive strategy',['total-etch','selective enamel etch','self-etch'],{no:1}),
+     tx('bond','Bonding agent',{ph:'e.g. Single Bond Universal',no:1}),
+     ch('matrix','Matrix',['none','sectional matrix + wedge','Tofflemire matrix + wedge','Mylar strip'],{skip:['none'],r:63,m:MATRIX}),
+     tx('mat','Composite',{ph:'e.g. Filtek Z350 XT',no:1}),tx('shade','Shade',{ph:'e.g. A2',no:1}),ch('tech','Placement',['incremental','bulk-fill'],{no:1}),
+     mu('fin','Finishing',['contacts checked','occlusion checked & adjusted','finished & polished'],{r:66,m:{'contacts checked':'Contacts checked with floss.','occlusion checked & adjusted':'Occlusion checked with articulating paper and adjusted.','finished & polished':'Restoration finished and polished.'}})],
+  x:d=>{const r=prep(d);
+    if(d.etch||d.bond)r.push(I(62,'P','Adhesive',cap([d.etch,d.bond].filter(Boolean).join(', ')),`${d.etch?cap(d.etch)+' protocol; ':''}${d.bond||'bonding agent'} applied and light cured`));
+    if(d.mat||d.shade||d.tech){const p=[d.mat,d.shade&&'shade '+d.shade].filter(Boolean).join(', ');
+      r.push(I(64,'P','Composite',cap([d.mat,d.shade&&'shade '+d.shade,d.tech].filter(Boolean).join(', ')),`Composite${p?` (${p})`:''} placed${d.tech?(d.tech==='bulk-fill'?' in bulk':' incrementally'):''} and light cured`))}
+    return r},
+  next:['Next restoration','Finishing & polishing check']},
+ {id:'op-amal',c:'op',en:'Amalgam restoration',la:1,iso:1,
+  sum:(d,x)=>{const w=[d.cls&&'Class '+d.cls,has(d.surf)&&`(${d.surf.join('')})`,'amalgam restoration'].filter(Boolean).join(' '),t=x.t(d.tooth);return [cap(w)+(t?', '+t:''),cap(w)+(t?' on '+t:'')]},
+  f:[TOOTH(),ch('cls','Class',['I','II','V','VI'],{no:1}),mu('surf','Surfaces',['M','O','D','B','L','P'],{no:1}),
+     ch('why','Indication',['primary caries','secondary caries','fractured restoration','old restoration (replacement)'],{s:'A',r:40,n:'Indication: {v}'}),
+     ch('depth','Depth',['shallow','moderate','deep'],{no:1}),
+     ch('liner','Liner / base',['none','calcium hydroxide','RMGI','GIC','cavity varnish'],{skip:['none'],r:61,n:'{V} placed'}),
+     ch('matrix','Matrix',['none','Tofflemire matrix + wedge','sectional matrix + wedge'],{skip:['none'],r:63,m:MATRIX}),
+     mu('fin','Placement',['condensed & carved','burnished','occlusion checked & adjusted'],{r:65,m:{'condensed & carved':'Amalgam condensed and carved to anatomy.','burnished':'Restoration burnished.','occlusion checked & adjusted':'Occlusion checked with articulating paper and adjusted.'}}),
+     bo('nochew','No chewing on it for 24 h','Pt instructed not to chew on the restoration for 24 h',{g:'Instructions',r:67})],
+  x:d=>prep(d),
+  next:['Amalgam polishing (after 24 h)']},
+ {id:'op-gic',c:'op',en:'GIC / temporary restoration',la:1,iso:1,
+  sum:(d,x)=>{const t=x.t(d.tooth),s=has(d.surf)?` (${d.surf.join('')})`:'';return [`${d.mat?d.mat+' ':'Temporary '}restoration${s}${t?', '+t:''}`,`${d.mat?d.mat+' ':'Temporary '}restoration${s} placed${t?' on '+t:''}`]},
+  f:[TOOTH(),mu('surf','Surfaces',['M','O','D','B','L','P'],{no:1}),ch('mat','Material',['GIC','RMGI','IRM','Cavit','ZOE'],{no:1}),
+     ch('why','Indication',['caries control','interim restoration','awaiting endodontic treatment','awaiting crown'],{s:'A',r:40,n:'Indication: {v}'}),
+     bo('occ','Occlusion checked','Occlusion checked',{g:'Checks',r:66})],
+  next:['Definitive restoration']},
+ {id:'op-pol',c:'op',en:'Finishing & polishing',
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Finishing and polishing of ${d.what||'previous'} restoration${t?', '+t:''}`,`Finishing and polishing of ${d.what||'previous'} restoration${t?' on '+t:''}`]},
+  f:[TOOTH({multi:1}),ch('what','Restoration',['amalgam','composite'],{no:1}),mu('chk','Checks',['margins','contacts','occlusion'],{r:62,n:v=>`${cap(list(v))} checked`})],
+  next:['Recall']},
+
+ /* ---- endodontics ---- */
+ {id:'en-acc',c:'en',en:'Access & working length',la:1,iso:1,ownDx:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Access cavity and working length${t?', '+t:''}`,`Access cavity prepared${t?' on '+t:''}`]},
+  f:[TOOTH(),ch('pulp','Pulpal diagnosis',PULP,{no:1}),ch('peri','Periapical diagnosis',PERI,{no:1}),CAN('wl'),
+     ch('wlm','WL method',['apex locator','radiograph','apex locator + radiograph'],{no:1}),
+     tx('irr','Irrigation',{ph:'e.g. 2.5% NaOCl',r:70,n:'Irrigation with {v}'}),
+     ch('med','Intracanal medicament',['none','calcium hydroxide'],{skip:['none'],r:73,n:'{V} intracanal medicament placed'}),
+     ch('temp','Temporary seal',['Cavit','IRM','GIC','cotton pellet + Cavit'],{r:74,m:TEMP})],
+  x:d=>diag(d).concat(canals(d,'wl')),
+  next:['Cleaning & shaping']},
+ {id:'en-cs',c:'en',en:'Cleaning & shaping',la:1,iso:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Cleaning and shaping${t?', '+t:''}`,`Cleaning and shaping${t?' of '+t:''}`]},
+  f:[TOOTH(),CAN('shape'),ch('tech','Technique',['rotary','reciprocating','hand step-back','hand crown-down'],{no:1}),tx('sys','File system',{ph:'e.g. ProTaper Gold',no:1}),
+     tx('irr','Irrigation',{ph:'e.g. 2.5% NaOCl',r:70,n:'Irrigation with {v} between files'}),
+     bo('act','Final irrigation activated','Final irrigation activated',{g:'Irrigation',r:71}),
+     bo('pat','Patency & recapitulation','Patency maintained with recapitulation',{g:'Notes',r:72}),
+     ch('med','Intracanal medicament',['none','calcium hydroxide'],{skip:['none'],r:73,n:'{V} intracanal medicament placed'}),
+     ch('temp','Temporary seal',['Cavit','IRM','GIC','cotton pellet + Cavit'],{r:74,m:TEMP})],
+  x:d=>{const r=canals(d,'shape');if(d.tech||d.sys)r.push(I(60,'P','Instrumentation',[d.sys,d.tech].filter(Boolean).join(' – '),`Instrumentation: ${[d.sys,d.tech&&`(${d.tech})`].filter(Boolean).join(' ')}`));return r},
+  next:['Obturation']},
+ {id:'en-obt',c:'en',en:'Obturation',la:1,iso:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Obturation${t?', '+t:''}`,`Obturation${t?' of '+t:''}`]},
+  f:[TOOTH(),CAN('obt'),bo('mc','Master cones verified (tug-back + x-ray)','Master cones fitted with tug-back and verified radiographically',{g:'Checks',r:61}),
+     ch('tech','Technique',['cold lateral condensation','single cone','warm vertical compaction','continuous wave'],{no:1}),
+     ch('sealer','Sealer',['AH Plus','ZOE-based','bioceramic','Sealapex'],{no:1}),
+     ch('cor','Coronal seal',['GIC','composite','amalgam','Cavit','IRM'],{r:75,n:'Access cavity sealed with {v}'}),
+     bo('por','Post-op radiograph','Post-operative radiograph taken',{g:'Radiographs',r:76})],
+  x:d=>{const r=canals(d,'obt');if(d.tech||d.sealer)r.push(I(63,'P','Obturation',cap([d.tech,d.sealer&&d.sealer+' sealer'].filter(Boolean).join(', ')),`Canals obturated with gutta-percha${d.sealer?' and '+d.sealer+' sealer':''}${d.tech?' using '+d.tech:''}`));return r},
+  next:['Final restoration','Crown preparation']},
+ {id:'en-emer',c:'en',en:'Emergency endo',la:1,iso:1,post:1,rx:1,ownDx:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Emergency endodontic treatment${t?', '+t:''}`,`Emergency endodontic treatment${t?' of '+t:''}`]},
+  f:[TOOTH(),ch('pulp','Pulpal diagnosis',PULP,{no:1}),ch('peri','Periapical diagnosis',PERI,{no:1}),
+     ch('act','Treatment',['pulpotomy','pulpectomy','incision & drainage','occlusal reduction'],{r:60,n:'Treatment: {v}'}),
+     tx('irr','Irrigation',{ph:'e.g. 2.5% NaOCl',r:70,n:'Irrigation with {v}'}),
+     ch('med','Intracanal medicament',['none','calcium hydroxide'],{skip:['none'],r:73,n:'{V} intracanal medicament placed'}),
+     ch('temp','Temporary seal',['Cavit','IRM','GIC','cotton pellet + Cavit'],{r:74,m:TEMP})],
+  x:d=>diag(d),
+  next:['Cleaning & shaping']},
+
+ /* ---- fixed prosthodontics ---- */
+ {id:'fp-prep',c:'fp',en:'Crown preparation & impression',la:1,
+  sum:(d,x)=>{const t=x.t(d.tooth),c=d.crown?CROWN[d.crown]+' crown':'crown';return [`Crown preparation for ${c}${t?', '+t:''}`,`${t||'Tooth'} prepared for ${c}`]},
+  f:[TOOTH(),ch('crown','Crown type',Object.keys(CROWN),{no:1}),
+     ch('fin','Finish line',['chamfer','deep chamfer','shoulder','shoulder with bevel','knife-edge'],{r:60,n:'Finish line: {v}'}),
+     tx('red','Reduction',{ph:'e.g. occlusal 1.5–2 mm, axial 1–1.5 mm',r:61,n:'Reduction: {v}'}),
+     ch('cord','Gingival retraction',['none','single cord','double cord','retraction paste'],{no:1}),tx('cordsz','Cord size',{ph:'e.g. #00',no:1}),
+     ch('imp','Final impression',['putty-wash (one-step)','putty-wash (two-step)','monophase PVS','polyether','digital scan'],{r:64,n:'Final impression: {v}'}),
+     ch('opp','Opposing arch',['alginate','digital scan'],{r:65,n:'Opposing arch: {v}'}),
+     bo('bite','Bite registration','Bite registration taken',{g:'Records',r:66}),
+     tx('shade','Shade',{ph:'e.g. A2',r:67,n:'Shade {v} selected'}),
+     ch('temp','Temporary crown',['bis-acryl','self-cure acrylic'],{no:1}),ch('tcem','Temporary cement',['TempBond NE','TempBond','RelyX Temp NE'],{no:1})],
+  x:d=>{const r=[];
+    if(d.cord&&d.cord!=='none')r.push(I(62,'P','Retraction',cap(d.cord)+(d.cordsz?` (${d.cordsz})`:''),d.cord==='retraction paste'?'Gingival retraction with retraction paste':`Gingival retraction with ${d.cord} technique${d.cordsz?' ('+d.cordsz+')':''}`));
+    if(d.temp||d.tcem)r.push(I(68,'P','Temporary',cap([d.temp,d.tcem].filter(Boolean).join(', ')),`Temporary crown${d.temp?' fabricated with '+d.temp:''}${d.tcem?(d.temp?' and':'')+' cemented with '+d.tcem:''}`));
+    return r},
+  next:['Crown try-in & cementation']},
+ {id:'fp-cem',c:'fp',en:'Crown try-in & cementation',iso:1,post:1,
+  sum:(d,x)=>{const t=x.t(d.tooth),c=d.crown?CROWN[d.crown]+' crown':'crown';return [`Try-in and cementation of ${c}${t?', '+t:''}`,`Try-in and cementation of ${c}${t?' on '+t:''}`]},
+  f:[TOOTH(),ch('crown','Crown type',Object.keys(CROWN),{no:1}),
+     mu('chk','Try-in checks',['marginal fit','proximal contacts','occlusion','shade & esthetics'],{r:60,n:v=>`${cap(list(v))} checked`}),
+     ch('cem','Cement',['GIC luting cement','RMGI luting cement','self-adhesive resin cement','adhesive resin cement','zinc phosphate'],{r:62,n:'Crown cemented with {v}'}),
+     bo('exc','Excess cement removed','Excess cement removed',{g:'Checks',r:63}),
+     bo('occ','Final occlusion checked','Final occlusion checked',{g:'Checks',r:64})],
+  next:['Recall']},
+ {id:'fp-core',c:'fp',en:'Post & core',la:0,iso:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Post and core${t?', '+t:''}`,`Post and core build-up${t?' on '+t:''}`]},
+  f:[TOOTH(),ch('post','Post',['fiber post','prefabricated metal post','cast post & core'],{r:60,n:'{V} used'}),
+     tx('len','Post space',{ph:'e.g. 9 mm, 5 mm GP left apically',r:61,n:'Post space prepared: {v}'}),
+     ch('pcem','Post cement',['self-adhesive resin cement','adhesive resin cement','GIC','zinc phosphate'],{r:62,n:'Post cemented with {v}'}),
+     ch('core','Core material',['composite','amalgam','GIC'],{r:63,n:'Core built up with {v}'})],
+  next:['Crown preparation']},
+
+ /* ---- removable prosthodontics ---- */
+ {id:'rp-pi',c:'rp',en:'CD – primary impressions',
+  sum:d=>{const a=arches(d.arch);return [`Primary impressions for complete dentures${a?' – '+a:''}`,`Primary impressions of the ${a||'edentulous arches'} taken${d.mat?' with '+d.mat:''} in stock trays`]},
+  f:[mu('arch','Arch',['upper','lower'],{no:1}),ch('mat','Material',['alginate','impression compound'],{no:1}),
+     bo('tmod','Tray borders modified with wax','Stock tray borders modified with wax',{g:'Trays',r:60}),
+     bo('lm','All landmarks recorded','Impressions checked: all anatomical landmarks recorded',{g:'Checks',r:61})],
+  next:['Border molding & secondary impressions']},
+ {id:'rp-si',c:'rp',en:'CD – border molding & secondary impressions',
+  sum:d=>{const a=arches(d.arch);return [`Border molding and secondary impressions${a?' – '+a:''}`,`Border molding and secondary impressions${a?' of the '+a:''}`]},
+  f:[mu('arch','Arch',['upper','lower'],{no:1}),
+     bo('tray','Special trays checked & adjusted','Special trays checked intraorally and adjusted',{g:'Trays',r:60}),
+     ch('bm','Border molding',['green stick compound','heavy-body PVS','polyether'],{r:61,n:'Border molding done with {v}'}),
+     bo('ret','Retention verified','Retention of the border-molded trays verified',{g:'Checks',r:62}),
+     ch('mat','Impression material',['ZOE paste','light-body PVS','polyether','low-viscosity alginate'],{r:63,n:'Secondary impressions taken with {v}'}),
+     bo('pps','Posterior palatal seal recorded','Posterior palatal seal area recorded',{g:'Checks',r:64}),
+     bo('bb','Sent for beading & boxing','Impressions sent for beading and boxing',{g:'Lab',r:65})],
+  next:['Jaw relation record']},
+ {id:'rp-jr',c:'rp',en:'CD – jaw relation record',
+  sum:()=>['Jaw relation record – complete dentures','Record blocks tried in and jaw relation recorded'],
+  f:[bo('blk','Record blocks checked','Record blocks checked for fit and stability',{g:'Checks',r:60}),
+     bo('lip','Lip support adjusted','Upper rim contoured for lip support',{g:'Upper rim',r:61}),
+     tx('show','Incisal show',{ph:'e.g. 2 mm',r:62,n:'Incisal show: {v}'}),
+     bo('plane','Occlusal plane oriented','Occlusal plane oriented parallel to the interpupillary line anteriorly and the ala-tragus line posteriorly',{g:'Upper rim',r:61.5}),
+     nu('vdr','VDR','mm',{no:1}),nu('vdo','VDO','mm',{no:1}),
+     ch('crm','CR method',['bimanual manipulation','chin-point guidance','swallowing','tongue retrusion'],{no:1}),
+     ch('rec','Registration material',['wax','bite registration paste','ZOE paste','silicone'],{no:1}),
+     bo('lines','Midline, canine & smile lines marked','Midline, canine lines and high lip line marked',{g:'Marks',r:67}),
+     bo('fb','Facebow record','Facebow record taken',{g:'Records',r:68}),
+     tx('shade','Teeth shade',{ph:'e.g. A2',r:69,n:'Teeth shade: {v}'}),tx('mould','Mould',{ph:'e.g. 22',r:69.5,n:'Mould: {v}'})],
+  x:d=>{const r=[];
+    if(has(d.vdr)||has(d.vdo)){const f=has(d.vdr)&&has(d.vdo)?Math.round((+d.vdr-+d.vdo)*10)/10:null;const v=[has(d.vdr)&&`VDR ${d.vdr} mm`,has(d.vdo)&&`VDO ${d.vdo} mm`].filter(Boolean).join(', ')+(f!=null&&isFinite(f)?` (FWS ${f} mm)`:'');r.push(I(64,'P','Vertical dimension',v,v))}
+    if(d.crm||d.rec)r.push(I(65,'P','Centric relation',cap([d.crm,d.rec].filter(Boolean).join(', ')),`Centric relation recorded${d.crm?' using '+d.crm:''}${d.rec?' and registered with '+d.rec:''}`));
+    return r},
+  next:['Wax try-in']},
+ {id:'rp-try',c:'rp',en:'CD – wax try-in',
+  sum:()=>['Wax try-in – complete dentures','Wax try-in of complete dentures'],
+  f:[mu('chk','Verified',['esthetics','phonetics','VDO','centric relation','occlusion','lip support','midline'],{r:60,n:v=>`${cap(list(v))} verified`}),
+     bo('appr','Pt approved appearance','Pt approved the appearance',{g:'Patient',r:61}),
+     tx('chg','Changes made',{r:62,n:'Changes: {v}'})],
+  next:['Insertion (delivery)']},
+ {id:'rp-ins',c:'rp',en:'CD – insertion',post:1,
+  sum:d=>{const a=arches(d.arch);return [`Complete denture insertion${a?' – '+a:''}`,`Complete denture${(d.arch||[]).length>1?'s':''} inserted`]},
+  f:[mu('arch','Arch',['upper','lower'],{no:1}),
+     mu('chk','Checked',['retention','stability','support','occlusion','esthetics','phonetics'],{r:60,n:v=>`${cap(list(v))} checked`}),
+     bo('pip','Pressure areas (PIP) relieved','Pressure areas checked with PIP and relieved',{g:'Adjustments',r:61}),
+     bo('occ','Occlusal adjustment','Occlusal adjustment done',{g:'Adjustments',r:62}),
+     bo('ins','Insertion, removal, hygiene & night removal explained','Pt instructed on insertion, removal, hygiene and night-time removal',{g:'Instructions',r:63})],
+  next:['Review after 24 h']},
+ {id:'rp-rev',c:'rp',en:'Denture review & adjustment',
+  sum:()=>['Denture review and adjustment','Denture review'],
+  f:[tx('cmp','Pt complaint',{ph:'e.g. sore spot lower left',s:'S',r:22,n:v=>`Pt complained of ${lc1(v)}`}),
+     tx('fnd','Findings',{s:'O',r:30,n:'Findings: {v}'}),tx('adj','Adjustment',{r:60,n:'Adjustment: {v}'}),
+     bo('ok','Pt comfortable after adjustment','Pt comfortable after adjustment',{g:'Outcome',r:61})],
+  next:['Review in 1 week']},
+ {id:'rp-rpd',c:'rp',en:'RPD visit',
+  sum:d=>{const k=d.ken?`Kennedy class ${d.ken}${d.mod?' mod. '+d.mod:''}`:'',a=d.arch?cap(d.arch)+' ':'';return [`${a}RPD${k?' ('+k+')':''}${d.stage?' – '+d.stage:''}`,`${a}RPD${k?' ('+k+')':''}${d.stage?': '+d.stage:''}`]},
+  f:[ch('arch','Arch',['upper','lower'],{no:1}),ch('ken','Kennedy class',['I','II','III','IV'],{no:1}),tx('mod','Modification',{ph:'e.g. 1',no:1}),
+     ch('stage','Stage',['primary impression','survey & design','mouth preparation','final impression','framework try-in','jaw relation','try-in','insertion','review'],{no:1}),
+     ar('det','Details',{r:60,n:'{v}'})],
+  next:['Next RPD stage']},
+
+ /* ---- periodontics ---- */
+ {id:'pe-chart',c:'pe',en:'Periodontal charting',ownDx:1,
+  sum:()=>['Full-mouth periodontal charting','Full-mouth periodontal charting done'],
+  f:[nu('pi','Plaque index','%',{no:1}),nu('bop','Bleeding on probing','%',{no:1}),
+     tx('pd','Probing depths',{s:'O',r:31,n:'Probing depths: {v}'}),tx('cal','Attachment loss',{s:'O',r:32,n:'Clinical attachment loss: {v}'}),
+     tx('mob','Mobility',{s:'O',r:33,n:'Mobility: {v}'}),tx('furc','Furcation',{s:'O',r:34,n:'Furcation involvement: {v}'}),
+     tx('rad','Radiographic bone loss',{s:'O',r:35,n:'Radiographic bone loss: {v}'}),
+     ar('dx','Diagnosis',{ph:'e.g. generalized periodontitis stage III grade B',s:'A',r:40,n:'Diagnosis: {v}'}),ar('plan','Plan',{r:55,n:'Plan: {v}'})],
+  x:d=>{const a=[has(d.pi)&&`plaque index ${d.pi}%`,has(d.bop)&&`BOP ${d.bop}%`].filter(Boolean);return a.length?[I(30,'O','Indices',cap(a.join(', ')),cap(a.join(', ')))]:[]},
+  next:['Scaling & polishing']},
+ {id:'pe-scale',c:'pe',en:'Scaling & polishing',
+  sum:d=>{const a=list(d.area);return [`Supragingival scaling${a?' – '+a:''}`,`Supragingival scaling${a?' ('+a+')':''}${d.inst?' with '+d.inst:''}`]},
+  f:[mu('area','Area',['full mouth','upper arch','lower arch','UR','UL','LL','LR'],{no:1}),ch('inst','Instruments',['ultrasonic scaler','hand instruments','ultrasonic and hand instruments'],{no:1}),
+     bo('pol','Polishing','Teeth polished',{g:'Notes',r:61}),
+     mu('ohi','OHI',OHI,{r:62,n:v=>`OHI given: ${list(v)}`}),
+     bo('chx','CHX mouthwash advised','Chlorhexidine mouthwash advised',{g:'Notes',r:63}),
+     nu('pi','Plaque index','%',{s:'O',r:30,n:'Plaque index: {v}%'})],
+  next:['Root planing','Re-evaluation']},
+ {id:'pe-srp',c:'pe',en:'Scaling & root planing',la:1,
+  sum:d=>{const a=list(d.quad);return [`Scaling and root planing${a?' – '+a:''}`,`Scaling and root planing${a?' of '+a:''}`]},
+  f:[mu('quad','Quadrants',['UR','UL','LL','LR'],{no:1}),ch('inst','Instruments',['Gracey curettes','ultrasonic and Gracey curettes'],{r:60,n:'Instrumentation with {v}'}),
+     tx('irr','Irrigation',{ph:'e.g. 0.12% CHX',r:61,n:'Pockets irrigated with {v}'}),mu('ohi','OHI',OHI,{r:62,n:v=>`OHI given: ${list(v)}`})],
+  next:['Re-evaluation in 4–6 weeks']},
+ {id:'pe-reev',c:'pe',en:'Re-evaluation',
+  sum:()=>['Periodontal re-evaluation','Periodontal re-evaluation'],
+  f:[nu('pi','Plaque index','%',{s:'O',r:30,n:'Plaque index: {v}%'}),nu('bop','Bleeding on probing','%',{s:'O',r:31,n:'BOP: {v}%'}),
+     tx('pd','Pocket depths',{s:'O',r:32,n:'Pocket depths: {v}'}),ch('resp','Tissue response',['good','fair','poor'],{s:'A',r:40,n:'Tissue response: {v}'}),
+     ar('plan','Plan',{r:55,n:'Plan: {v}'})],
+  next:['Maintenance recall']},
+
+ /* ---- oral surgery ---- */
+ {id:'su-ext',c:'su',en:'Simple extraction',la:1,post:1,rx:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Extraction${t?' of '+t:''}`,`Simple extraction${t?' of '+t:''}`]},
+  f:[TOOTH(),ch('ind','Indication',['non-restorable caries','periodontal involvement','orthodontic reasons','retained root','fractured tooth','prosthetic reasons'],{s:'A',r:40,n:'Indication: {v}'}),
+     ch('tech','Technique',['forceps','elevators and forceps'],{r:60,n:'Tooth extracted using {v}'}),
+     bo('intact','Removed intact, socket inspected','Tooth removed intact and socket inspected',{g:'Checks',r:61}),
+     bo('irr','Socket irrigated with saline','Socket irrigated with saline',{g:'Checks',r:62}),
+     bo('hemo','Hemostasis with gauze pressure','Hemostasis achieved with gauze pressure',{g:'Checks',r:63}),
+     ch('sut','Sutures',['none','3-0 silk','4-0 Vicryl'],{skip:['none'],r:64,n:'Socket sutured with {v}'})],
+  next:['Review after 1 week']},
+ {id:'su-surg',c:'su',en:'Surgical extraction',la:1,post:1,rx:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Surgical extraction${t?' of '+t:''}`,`Surgical extraction${t?' of '+t:''}`]},
+  f:[TOOTH(),ch('ind','Indication',['non-restorable caries','retained root','impacted tooth','fractured tooth','periodontal involvement'],{s:'A',r:40,n:'Indication: {v}'}),
+     ch('flap','Flap',['envelope flap','triangular flap'],{r:60,n:'{V} raised'}),
+     bo('bone','Bone removal under irrigation','Bone removed with bur under saline irrigation',{g:'Steps',r:61}),
+     bo('sect','Tooth sectioned','Tooth sectioned',{g:'Steps',r:62}),
+     bo('irr','Socket irrigated with saline','Socket irrigated with saline',{g:'Checks',r:63}),
+     bo('hemo','Hemostasis achieved','Hemostasis achieved',{g:'Checks',r:64}),
+     ch('sut','Sutures',['3-0 silk','4-0 Vicryl'],{r:65,n:'Flap sutured with {v}'})],
+  next:['Suture removal after 7 days']},
+
+ /* ---- pediatric dentistry ---- */
+ {id:'pd-fv',c:'pd',en:'Fluoride varnish',kids:1,
+  sum:()=>['Topical fluoride varnish application','Fluoride varnish applied'],
+  f:[tx('prod','Product',{ph:'e.g. 5% NaF varnish',r:60,n:'Product: {v}'}),
+     bo('inst','No food 30 min, no brushing till tomorrow','Instructed: no eating or drinking for 30 minutes and no brushing until the next day',{g:'Instructions',r:61})],
+  next:['Recall in 6 months']},
+ {id:'pd-fs',c:'pd',en:'Fissure sealant',kids:1,iso:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Fissure sealant${t?' – '+t:''}`,`Fissure sealant${(d.tooth||[]).length>1?'s':''} placed${t?' on '+t:''}`]},
+  f:[TOOTH({multi:1}),ch('mat','Material',['resin-based sealant','GIC sealant'],{r:60,n:'Material: {v}'}),
+     bo('etch','Etched, rinsed & dried','Enamel etched, rinsed and dried',{g:'Steps',r:61}),
+     bo('chk','Retention & occlusion checked','Retention and occlusion checked',{g:'Checks',r:62})],
+  next:['Recall in 6 months']},
+ {id:'pd-rest',c:'pd',en:'Restoration (primary tooth)',kids:1,la:1,iso:1,
+  sum:(d,x)=>{const t=x.t(d.tooth),s=has(d.surf)?` (${d.surf.join('')})`:'';return [`${d.mat?cap(d.mat)+' restoration':'Restoration'}${s}${t?', '+t:''}`,`${d.mat?cap(d.mat)+' restoration':'Restoration'}${s} placed${t?' on '+t:''}`]},
+  f:[TOOTH(),mu('surf','Surfaces',['M','O','D','B','L','P'],{no:1}),ch('mat','Material',['GIC','RMGI','composite','compomer','amalgam'],{no:1}),
+     bo('occ','Occlusion checked','Occlusion checked',{g:'Checks',r:62})],
+  next:['Next restoration']},
+ {id:'pd-pulp',c:'pd',en:'Pulpotomy',kids:1,la:1,iso:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Pulpotomy${t?', '+t:''}`,`Pulpotomy performed${t?' on '+t:''}`]},
+  f:[TOOTH(),tx('hemo','Hemostasis',{ph:'e.g. achieved within 5 min',r:60,n:'Hemostasis: {v}'}),
+     ch('med','Medicament',['MTA','Biodentine','formocresol','ferric sulfate'],{r:61,m:{'MTA':'MTA placed over the pulp stumps.','Biodentine':'Biodentine placed over the pulp stumps.','formocresol':'Formocresol applied.','ferric sulfate':'Ferric sulfate applied.'}}),
+     ch('base','Base',['IRM','ZOE','GIC'],{r:62,n:'{v} base placed'}),
+     ch('final','Final restoration',['SSC','GIC','composite','temporary'],{r:63,n:'Final restoration: {v}'})],
+  next:['Stainless steel crown']},
+ {id:'pd-ssc',c:'pd',en:'Stainless steel crown',kids:1,la:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Stainless steel crown${t?', '+t:''}`,`Stainless steel crown placed${t?' on '+t:''}`]},
+  f:[TOOTH(),tx('size','Crown size',{ph:'e.g. 4',r:60,n:'Crown size: {v}'}),
+     ch('cem','Cement',['GIC','RMGI','polycarboxylate'],{r:61,n:'Cemented with {v}'}),
+     bo('chk','Margins, contacts & occlusion checked','Margins, contacts and occlusion checked',{g:'Checks',r:62})],
+  next:['Recall']},
+ {id:'pd-ext',c:'pd',en:'Extraction (primary tooth)',kids:1,la:1,post:1,
+  sum:(d,x)=>{const t=x.t(d.tooth);return [`Extraction${t?' of '+t:''}`,`Extraction${t?' of '+t:''}`]},
+  f:[TOOTH(),ch('ind','Indication',['non-restorable caries','over-retained tooth','abscess','orthodontic reasons','trauma'],{s:'A',r:40,n:'Indication: {v}'}),
+     bo('hemo','Hemostasis with gauze pressure','Hemostasis achieved with gauze pressure',{g:'Checks',r:61})],
+  next:['Space maintainer assessment','Recall']}
+];
+const PRM={};PR.forEach(p=>PRM[p.id]=p);
+
+/* common fields shown for every visit */
+const LA_AG={'2% lidocaine 1:100,000':'2% lidocaine with 1:100,000 epinephrine','4% articaine 1:100,000':'4% articaine with 1:100,000 epinephrine','4% articaine 1:200,000':'4% articaine with 1:200,000 epinephrine','3% mepivacaine plain':'3% mepivacaine plain'};
+const COM={
+  visit:[{k:'date',t:'date',l:'Date'},tx('pt','Patient',{ph:'file no. or initials'}),nu('age','Age','y'),ch('sex','Sex',['M','F'])],
+  hist:[tx('cc','Chief complaint',{ph:'e.g. pain in lower left tooth'}),tx('rep',"Patient's report",{ph:'e.g. no pain since last visit'}),
+    ch('mh','Medical history',['reviewed – no changes','updated','full history taken']),tx('mht','MH details',{ph:'e.g. controlled hypertension; penicillin allergy'}),
+    ch('asa','ASA',['I','II','III']),tx('bp','BP',{ph:'120/80'}),nu('pulse','Pulse','bpm'),tx('dxg','Diagnosis',{ph:'optional'})],
+  kids:[ch('frankl','Frankl behavior',['1 (− −)','2 (−)','3 (+)','4 (+ +)']),mu('bm','Behavior management',['tell-show-do','positive reinforcement','distraction','voice control','parental presence'])],
+  la:[ch('la','Local anesthesia',['none','infiltration','IANB','IANB + long buccal','PSA','palatal','intraligamentary','mental']),ch('agent','Agent',Object.keys(LA_AG)),nu('carp','Carpules',''),{k:'asp',t:'bo',l:'Aspiration negative'}],
+  iso:[ch('iso','Isolation',['rubber dam','cotton rolls + suction','split dam','Isolite'])],
+  end:[ch('comp','Complications',['none','other']),tx('compt','Complication details'),{k:'post',t:'bo',l:'Post-op instructions given'},tx('rx','Prescription',{ph:'e.g. amoxicillin 500 mg tid × 5 days'}),
+    tx('next','Next visit'),ar('notes','Extra notes')]
+};
+
+function items(D,x){
+  const p=PRM[D.proc];const r=[];
+  if(has(D.cc))r.push(I(20,'S','Chief complaint',D.cc,`Pt complained of ${lc1(D.cc)}`,'cc'));
+  if(has(D.rep))r.push(I(21,'S',"Patient's report",D.rep,`Pt reports ${lc1(D.rep)}`,'report'));
+  if(has(D.mh)||has(D.mht)||has(D.asa)){
+    const v=[D.mh&&cap(D.mh),D.mht,D.asa&&'ASA '+D.asa].filter(Boolean).join('; ');
+    let n=D.mh==='reviewed – no changes'?'Medical history reviewed – no changes'+(D.mht?` (${D.mht})`:''):D.mh==='updated'?`Medical history updated${D.mht?': '+D.mht:''}`:D.mh==='full history taken'?`Full medical history taken${D.mht?': '+D.mht:''}`:D.mht?`Medical history: ${D.mht}`:'';
+    if(D.asa)n=(n?end(n)+' ':'')+'ASA '+D.asa;
+    r.push(I(22,'S','Medical history',v,n,'mh'));
+  }
+  if(has(D.bp)||has(D.pulse)){const v=[has(D.bp)&&`BP ${D.bp} mmHg`,has(D.pulse)&&`pulse ${D.pulse} bpm`].filter(Boolean).join(', ');r.push(I(23,'O','Vitals',cap(v),cap(v),'vitals'))}
+  if(p&&p.kids&&(has(D.frankl)||has(D.bm))){const f=D.frankl?'Frankl '+D.frankl:'';r.push(I(24,'O','Behavior',[f,has(D.bm)&&list(D.bm)].filter(Boolean).join('; '),`Behavior: ${f||'managed'}${has(D.bm)?(f?', managed with ':' with ')+list(D.bm):''}`,'behavior'))}
+  if(p&&!p.ownDx&&has(D.dxg))r.push(I(40,'A','Diagnosis',D.dxg,'Diagnosis: '+D.dxg,'dx'));
+  if(p){
+    const [sv,sn]=p.sum(D,x);r.push(I(50,'P','Procedure',sv,sn,'procedure'));
+    let i=0;
+    for(const f of p.f){i++;if(f.no)continue;const v=D[f.k];if(!has(v))continue;
+      if(f.skip&&f.skip.includes(v))continue;
+      const o=f.r||60+i/10,s=f.s||'P';
+      if(f.t==='bo'){if(v===true)r.push(Object.assign(I(o,s,f.g||'Notes',f.l,f.n),{mg:1}));continue}
+      if(f.t==='mu'){const n=f.m?v.map(a=>f.m[a]||end(cap(a))).join(' '):tpl(f.n,v);r.push(I(o,s,f.l,cap(v.join(', ')),n));continue}
+      const sv2=f.t==='nu'?`${v}${f.unit?(f.unit==='%'?'%':' '+f.unit):''}`:String(v);
+      const n=f.m&&f.m[v]?f.m[v]:f.n?tpl(f.n,v):`${f.l}: ${sv2}`;
+      r.push(I(o,s,f.l,cap(sv2),n));
+    }
+    if(p.x)r.push(...p.x(D,x));
+    if(p.la&&has(D.la)){
+      if(D.la==='none')r.push(I(51,'P','LA','Not used','No local anesthesia used','la'));
+      else{const c=has(D.carp)?+D.carp:0,ct=c?`${c} carpule${c===1?'':'s'} (${Math.round(c*18)/10} ml)`:'',ag=D.agent?LA_AG[D.agent]:'';
+        r.push(I(51,'P','LA',[D.la,D.agent,ct].filter(Boolean).join(', ')+(D.asp?'; aspiration negative':''),`Local anesthesia: ${D.la}${ct||ag?' with '+[ct,ag].filter(Boolean).join(' of '):''}${D.asp?', aspiration negative':''}`,'la'))}
+    }
+    if(p.iso&&has(D.iso))r.push(I(52,'P','Isolation',cap(D.iso),D.iso==='cotton rolls + suction'?'Isolation with cotton rolls and suction':`${cap(D.iso)} isolation`,'isolation'));
+  }
+  if(D.comp==='none')r.push(I(80,'P','Complications','None','No complications','complications'));
+  else if(D.comp==='other'||has(D.compt))r.push(I(80,'P','Complications',D.compt||'See notes','Complication: '+(D.compt||'see notes'),'complications'));
+  if(p&&p.post&&D.post)r.push(I(81,'P','Post-op','Instructions given','Post-operative instructions given','postop'));
+  if(p&&p.rx&&has(D.rx))r.push(I(82,'P','Prescription',D.rx,'Prescription: '+D.rx,'rx'));
+  if(has(D.next))r.push(I(90,'P','Next visit',D.next,'Next visit: '+D.next,'next'));
+  if(has(D.notes))r.push(I(95,'P','Notes',D.notes,D.notes,'notes'));
+  return r.map((it,k)=>Object.assign(it,{k})).sort((a,b)=>a.o-b.o||a.k-b.k);
+}
+
+/* ---------- output styles ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDate(iso,df){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');if(!m)return iso||'';
+  const [_,y,mo,d]=m;
+  return df==='dot'?`${d}.${mo}.${y}`:df==='mon'?`${+d} ${MON[+mo-1]} ${y}`:df==='iso'?`${y}-${mo}-${d}`:`${d}/${mo}/${y}`;
+}
+const ABBR=[[/\bPatient\b/g,'Pt'],[/\bpatient\b/g,'pt'],[/\bTreatment\b/g,'Tx'],[/\btreatment\b/g,'Tx'],[/\bLocal anesthesia\b/g,'LA'],[/\blocal anesthesia\b/g,'LA'],
+  [/\bMedical history\b/g,'MH'],[/\bmedical history\b/g,'MH'],[/\bRubber dam\b/g,'RD'],[/\brubber dam\b/g,'RD'],[/\bPost-operative\b/g,'Post-op'],[/\bpost-operative\b/g,'post-op'],
+  [/\bChief complaint\b/g,'C/C'],[/\bExtra-oral examination\b/g,'E/O exam'],[/\bIntra-oral examination\b/g,'I/O exam'],[/\bWorking length(s?)\b/g,'WL'],[/\bworking length(s?)\b/g,'WL'],
+  [/\bCalcium hydroxide\b/g,'Ca(OH)₂'],[/\bcalcium hydroxide\b/g,'Ca(OH)₂'],[/\bbleeding on probing\b/gi,'BOP'],[/\bOHI given\b/g,'OHI given'],[/\boral hygiene instructions\b/gi,'OHI']];
+const PH=['date','patient','cc','report','mh','vitals','behavior','dx','procedure','details','la','isolation','complications','postop','rx','next','notes','student','supervisor','all'];
+function sigLine(st,set){const s=(set&&set.student)||'',sp=st.sup||'';if(!s&&!sp)return '';return [s&&'Student: '+s,sp&&'Supervisor: '+sp].filter(Boolean).join(' | ')}
+function ptLine(D){if(!has(D.pt))return '';const b=[has(D.age)&&D.age+' y',D.sex].filter(Boolean).join(', ');return D.pt+(b?` (${b})`:'')}
+function render(D,st,set){
+  st=st||{};const x={t:a=>teeth(a,st.not)};
+  const its=items(D,x),date=fmtDate(D.date,st.df),pt=ptLine(D),sig=st.sig?sigLine(st,set):'';
+  const L=l=>st.up?l.toUpperCase():l;
+  const lab=()=>{const out=[];for(const it of its){const last=out[out.length-1];if(it.mg&&last&&last.mg&&last.l===it.l)last.v+='; '+lc1(it.v);else out.push({l:it.l,v:it.v,mg:it.mg})}return out.map(o=>`${L(o.l)}: ${o.v}`)};
+  let lines=[];
+  const head=[date&&`${L('Date')}: ${date}`,pt&&`${L('Patient')}: ${pt}`];
+  if(st.base==='soap'){
+    lines=head.concat(['S','O','A','P'].map(s=>{const t=its.filter(i=>i.s===s).map(i=>i.n).join(' ');return t?`${s}: ${t}`:(st.soapAll?`${s}: –`:'')}));
+  }else if(st.base==='nar'){
+    lines=[[date,pt].filter(Boolean).join(' – '),its.map(i=>i.n).join(' ')];
+  }else if(st.base==='brief'){
+    lines=[[date,pt].filter(Boolean).join(' | ')].concat(lab().map(s=>'• '+s));
+  }else if(st.base==='tpl'&&st.tpl){
+    const by=k=>its.filter(i=>i.key===k).map(i=>i.v).join('; ');
+    const val={date,patient:pt,cc:by('cc'),report:by('report'),mh:by('mh'),vitals:by('vitals'),behavior:by('behavior'),dx:its.filter(i=>i.s==='A').map(i=>i.v).join('; '),
+      procedure:by('procedure'),details:its.filter(i=>!i.key&&i.s!=='A'&&i.s!=='S').map(i=>i.n).join(' '),la:by('la'),isolation:by('isolation'),complications:by('complications'),
+      postop:by('postop'),rx:by('rx'),next:by('next'),notes:by('notes'),student:(set&&set.student)||'',supervisor:st.sup||'',all:lab().join('\n')};
+    lines=String(st.tpl).split('\n').map(line=>{const ks=[...line.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).filter(k=>PH.includes(k));
+      if(ks.length&&ks.every(k=>!val[k]))return null;return line.replace(/\{(\w+)\}/g,(m,k)=>PH.includes(k)?val[k]:m)}).filter(l=>l!==null);
+    return finish(lines.join('\n'),st,'');
+  }else{
+    lines=head.concat(lab());
+  }
+  return finish(lines.filter(Boolean).join('\n'),st,sig);
+}
+function finish(t,st,sig){
+  if(st.open)t=st.open+'\n'+t;
+  if(st.close)t=t+'\n'+st.close;
+  if(sig)t=t+'\n'+sig;
+  if(st.abbr)for(const [a,b] of ABBR)t=t.replace(a,b);
+  for(const pr of st.rep||[]){if(pr&&pr[0])t=t.split(pr[0]).join(pr[1]||'')}
+  return t.replace(/\n{3,}/g,'\n\n').trim();
+}
+
+const BUILTIN=[
+ {id:'b-lab',name:'منسّق (Label: value)',base:'lab',df:'dmy',not:'fdi',abbr:0,sig:1,bi:1},
+ {id:'b-soap',name:'SOAP',base:'soap',df:'dmy',not:'fdi',abbr:1,sig:1,bi:1},
+ {id:'b-nar',name:'فقرة وحدة (Narrative)',base:'nar',df:'dmy',not:'fdi',abbr:0,sig:1,bi:1},
+ {id:'b-brief',name:'مختصر (نقاط)',base:'brief',df:'dmy',not:'fdi',abbr:1,sig:0,bi:1}];
+
+//{PR,PRM,CL,COM,items,render,fmtDate,teeth,toothName,parseTeeth,BUILTIN,PH,has,cap,list};
+
+
+/* ---------- state, saved on this device ---------- */
+const KEY='pn-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const CLM={};CL.forEach(c=>CLM[c.id]=c);
+const CLC={dx:'#64748b',op:'#0e7c74',en:'#b45309',fp:'#7c3aed',rp:'#be185d',pe:'#15803d',su:'#b91c1c',pd:'#0369a1'};
+const blank=()=>({v:1,cases:[],styles:[],set:{student:'',style:'b-lab'},defs:{},draft:null});
+const str=(v,n)=>typeof v==='string'?v.slice(0,n||400):'';
+function normStyle(o){
+  if(!o||typeof o!=='object')return null;
+  const base=['lab','soap','nar','brief','tpl'].includes(o.base)?o.base:'lab';
+  return {id:str(o.id,40)||uid(),name:str(o.name,60)||'أسلوب بدون اسم',sup:str(o.sup,60),base,df:['dmy','dot','mon','iso'].includes(o.df)?o.df:'dmy',not:['fdi','uni','pal'].includes(o.not)?o.not:'fdi',
+    abbr:o.abbr?1:0,sig:o.sig?1:0,up:o.up?1:0,soapAll:o.soapAll?1:0,open:str(o.open,300),close:str(o.close,300),tpl:str(o.tpl,3000),
+    rep:Array.isArray(o.rep)?o.rep.filter(r=>Array.isArray(r)&&typeof r[0]==='string').slice(0,40).map(r=>[str(r[0],120),str(r[1],120)]):[]};
+}
+function norm(o){
+  const s=blank();if(!o||typeof o!=='object')return s;
+  if(Array.isArray(o.cases))s.cases=o.cases.filter(c=>c&&c.id).slice(0,500).map(c=>({id:str(c.id,40),code:str(c.code,60),label:str(c.label,120),clinic:CLM[c.clinic]?c.clinic:'op',at:+c.at||Date.now(),upd:+c.upd||+c.at||Date.now(),
+    notes:Array.isArray(c.notes)?c.notes.filter(n=>n&&typeof n.text==='string').slice(0,300).map(n=>({id:str(n.id,40)||uid(),at:+n.at||Date.now(),date:str(n.date,10),proc:PRM[n.proc]?n.proc:'',style:str(n.style,40),text:str(n.text,8000),d:n.d&&typeof n.d==='object'?n.d:null})):[]}));
+  if(Array.isArray(o.styles))s.styles=o.styles.map(normStyle).filter(Boolean).slice(0,80);
+  if(o.set&&typeof o.set==='object'){s.set.student=str(o.set.student,80);s.set.style=str(o.set.style,40)||'b-lab'}
+  if(o.defs&&typeof o.defs==='object')for(const k of Object.keys(o.defs))if(PRM[k]&&o.defs[k]&&typeof o.defs[k]==='object')s.defs[k]=o.defs[k];
+  if(o.draft&&typeof o.draft==='object'&&PRM[o.draft.proc])s.draft=o.draft;
+  return s;
+}
+let S=blank();
+try{const r=localStorage.getItem(KEY);if(r)S=norm(JSON.parse(r))}catch(e){}
+let saveT=0;
+function save(now){clearTimeout(saveT);const f=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('ما قدرت أحفظ على الجهاز')}};if(now)f();else saveT=setTimeout(f,300)}
+const styles=()=>BUILTIN.concat(S.styles);
+const styleById=id=>styles().find(s=>s.id===id)||BUILTIN[0];
+const caseById=id=>S.cases.find(c=>c.id===id);
+
+/* ---------- small helpers ---------- */
+let toastT=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function armed(b,msg){if(b.dataset.armed){delete b.dataset.armed;return true}b.dataset.armed='1';const o=b.innerHTML;b.textContent=msg||'اضغط كمان للتأكيد';setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.innerHTML=o}},3000);return false}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}
+}
+const b64e=s=>{const b=new TextEncoder().encode(s);let x='';for(const c of b)x+=String.fromCharCode(c);return btoa(x)};
+const b64d=s=>{const x=atob(s);return new TextDecoder().decode(Uint8Array.from(x,c=>c.charCodeAt(0)))};
+const fmtDay=ms=>{const d=new Date(ms);return fmtDate(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),'dmy')};
+const nN=n=>n===1?'نوت وحدة':n===2?'نوتين':n+(n<11?' نوتات':' نوت');
+
+/* ---------- the note being written ---------- */
+let D=null;
+function fresh(proc,keep){const d={proc:proc||'op-comp',date:today()};if(keep)for(const k of ['case','pt','age','sex'])if(keep[k]!=null)d[k]=keep[k];applyDefs(d);return d}
+function applyDefs(d){const df=S.defs[d.proc];if(df)for(const k of Object.keys(df))if(d[k]==null)d[k]=JSON.parse(JSON.stringify(df[k]))}
+function draft(){if(!D)D=S.draft&&PRM[S.draft.proc]?S.draft:fresh();return D}
+const curStyle=()=>styleById(D&&D.style||S.set.style);
+function text(){return render(D,curStyle(),S.set)}
+function upd(){const o=$('#out');if(o)o.textContent=text();S.draft=D;save()}
+
+/* ---------- field controls ---------- */
+const fieldHTML=(f,d)=>{
+  const v=d[f.k],id='f-'+f.k,lab=`<span class="fl">${esc(f.l)}</span>`;
+  if(f.t==='ch'||f.t==='mu'){const arr=f.t==='mu'?(Array.isArray(v)?v:[]):null;
+    return `<div class="fld">${lab}<div class="chips" role="group" aria-label="${esc(f.l)}">${f.o.map(o=>{const on=arr?arr.includes(o):v===o;return `<button type="button" class="c${on?' on':''}" data-k="${f.k}" data-v="${esc(o)}"${arr?' data-m="1"':''} aria-pressed="${on}" dir="ltr">${esc(cap(o))}</button>`}).join('')}</div></div>`}
+  if(f.t==='bo')return `<button type="button" class="tg${v===true?' on':''}" data-k="${f.k}" data-b="1" aria-pressed="${v===true}"><span class="bx"></span><span>${esc(f.l)}</span></button>`;
+  if(f.t==='ar')return `<label class="fld">${lab}<textarea dir="auto" data-k="${f.k}" placeholder="${esc(f.ph||'')}">${esc(v||'')}</textarea></label>`;
+  if(f.t==='nu')return `<label class="fld">${lab}<span class="${f.unit?'unit':''}"><input type="text" inputmode="decimal" dir="ltr" data-k="${f.k}" value="${esc(v==null?'':v)}">${f.unit?`<i>${esc(f.unit)}</i>`:''}</span></label>`;
+  if(f.t==='date')return `<label class="fld">${lab}<input type="date" data-k="${f.k}" value="${esc(v||'')}"></label>`;
+  if(f.t==='tooth')return `<div class="fld">${lab}<div class="trow"><input type="text" inputmode="numeric" dir="ltr" data-k="tooth" data-t="tooth" value="${esc((v||[]).join(', '))}" placeholder="${f.multi?'e.g. 16, 26, 36, 46':'e.g. 36'}" aria-label="Tooth (FDI)"><button type="button" class="btn" data-a="pick" data-multi="${f.multi?1:0}">اختار من الرسمة</button></div></div>`;
+  if(f.t==='ca')return canHTML(f,d);
+  return `<label class="fld">${lab}<input type="text" dir="auto" data-k="${f.k}" value="${esc(v||'')}" placeholder="${esc(f.ph||'')}"></label>`;
+};
+function canHTML(f,d){
+  const rows=d.canals||[],mode=f.mode,third=mode==='wl'?'Reference':mode==='shape'?'MAF / file':'Master cone';
+  return `<div class="fld" id="canbox"><span class="fl">Canals <small>(name · WL mm · ${third})</small></span>
+    <div class="canh"><span>Canal</span><span>WL (mm)</span><span>${third}</span><span></span></div>
+    ${rows.map((c,i)=>`<div class="can"><input type="text" list="cnames" data-ci="${i}" data-cf="n" value="${esc(c.n||'')}" placeholder="MB" aria-label="Canal name"><input type="text" inputmode="decimal" data-ci="${i}" data-cf="wl" value="${esc(c.wl||'')}" placeholder="20.5" aria-label="Working length"><input type="text" data-ci="${i}" data-cf="${mode==='wl'?'r':'s'}" value="${esc((mode==='wl'?c.r:c.s)||'')}" placeholder="${mode==='wl'?'MB cusp':mode==='shape'?'25/.06':'25/.06'}" aria-label="${third}"><button type="button" class="x" data-a="delcan" data-i="${i}" aria-label="احذف القناة">✕</button></div>`).join('')}
+    <div class="acts" style="margin-top:8px"><button type="button" class="btn" data-a="addcan">ضيف قناة</button><button type="button" class="btn" data-a="sugcan">اقترح القنوات من السن</button></div>
+    <datalist id="cnames">${['MB','MB2','DB','P','ML','D','DL','M','B','L','Single'].map(n=>`<option value="${n}">`).join('')}</datalist></div>`;
+}
+function suggestCanals(t){
+  const n=(t||[])[0];if(!n)return null;const q=Math.floor(n/10),u=n%10;
+  if(q>4)return null;
+  const upper=q<3;
+  if(u>=6)return upper?['MB','DB','P']:['MB','ML','D'];
+  if(upper&&u===4)return ['B','P'];
+  return ['Single'];
+}
+
+/* ---------- views ---------- */
+let view='cases',arg='';
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('case-')){view='case';arg=h.slice(5)}
+  else if(h.startsWith('style-')){view='style';arg=h.slice(6)}
+  else view=['new','styles','settings'].includes(h)?h:'cases';
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||(view==='case'&&a.dataset.v==='cases')||(view==='style'&&a.dataset.v==='styles')));
+  render2();window.scrollTo(0,0);
+}
+function render2(){
+  const app=$('#app');
+  app.innerHTML=view==='new'?vNew():view==='case'?vCase():view==='styles'?vStyles():view==='style'?vStyle():view==='settings'?vSettings():vCases();
+  if(view==='new')upd();
+  if(view==='style')updStyle();
+}
+
+let filt={q:'',c:''};
+function vCases(){
+  const q=filt.q.trim().toLowerCase();
+  const list2=S.cases.filter(c=>(!filt.c||c.clinic===filt.c)&&(!q||(c.code+' '+c.label).toLowerCase().includes(q))).sort((a,b)=>b.upd-a.upd);
+  const cards=list2.map(c=>{const last=c.notes[c.notes.length-1],nx=last&&last.d&&last.d.next;
+    return `<li><a class="case" href="#case-${esc(c.id)}" style="--c:${CLC[c.clinic]}"><div class="cc"><b><bdi>${esc(c.code||'بدون رقم')}</bdi></b><span class="chip">${esc(CLM[c.clinic].ar)}</span></div>
+      ${c.label?`<div class="cl"><bdi>${esc(c.label)}</bdi></div>`:''}
+      <div class="cm">${c.notes.length?`${nN(c.notes.length)} · آخر زيارة ${esc(fmtDate(last.date,'dmy')||fmtDay(last.at))}`:'لسا ما في نوتات'}</div>
+      ${nx?`<div class="cn">الزيارة الجاية: <bdi>${esc(nx)}</bdi></div>`:''}</a></li>`}).join('');
+  return `<h1>الحالات</h1><p class="lead">كل حالة إلها صفحة، فيها النوتات زيارة ورا زيارة. لما تبلّش نوت جديد للحالة، بتنعبّى معلوماتها لحالها.</p>
+    <div class="acts" style="margin-bottom:14px"><button class="btn pri" data-a="newcase">حالة جديدة</button><a class="btn" href="#new" data-a="quick">نوت سريع بدون حالة</a></div>
+    ${S.cases.length?`<div class="filters"><input type="search" id="q" placeholder="دوّر برقم الملف أو اسم الحالة" value="${esc(filt.q)}" aria-label="بحث">
+      <div class="chips"><button class="c sm${!filt.c?' on':''}" data-a="fc" data-v="">الكل</button>${CL.map(c=>`<button class="c sm${filt.c===c.id?' on':''}" data-a="fc" data-v="${c.id}">${c.ar}</button>`).join('')}</div></div>
+      ${cards?`<ul class="cases">${cards}</ul>`:'<p class="empty">ما في حالات بهالبحث.</p>'}`
+    :`<div class="card"><h2>ابدأ بأول حالة</h2><p class="lead" style="margin:6px 0 0">اعمل حالة لكل مريض (برقم ملفه)، وبعدين اكتب نوت كل زيارة. أو اكتب نوت سريع وانسخه على طول.</p></div>`}`;
+}
+
+function vCase(){
+  const c=caseById(arg);if(!c)return `<a class="back" href="#cases">→ الحالات</a><p class="empty">هالحالة مش موجودة.</p>`;
+  const notes=c.notes.slice().reverse().map(n=>`<article class="note"><header><b>${esc(fmtDate(n.date,'dmy')||fmtDay(n.at))}</b><span class="chip"><bdi>${esc(PRM[n.proc]?PRM[n.proc].en:'Note')}</bdi></span><span class="mut">${esc(styleById(n.style).name)}</span><span class="sp"></span>
+      <button class="btn" data-a="copynote" data-n="${esc(n.id)}">انسخ</button><button class="btn" data-a="reuse" data-n="${esc(n.id)}">عدّل كنوت جديد</button><button class="btn bad" data-a="delnote" data-n="${esc(n.id)}">احذف</button></header>
+      <pre class="paper sm">${esc(n.text)}</pre></article>`).join('');
+  return `<a class="back" href="#cases">→ الحالات</a>
+    <section class="card" style="border-top:4px solid ${CLC[c.clinic]}"><div class="acts" style="align-items:center"><h1 style="margin:0;direction:ltr"><bdi>${esc(c.code||'بدون رقم')}</bdi></h1><span class="chip">${esc(CLM[c.clinic].ar)}</span></div>
+      ${c.label?`<p style="margin:6px 0 0;font-weight:600;direction:ltr;text-align:right"><bdi>${esc(c.label)}</bdi></p>`:''}
+      <p class="mut" style="margin:4px 0 12px">انعملت ${esc(fmtDay(c.at))} · ${nN(c.notes.length)}</p>
+      <div class="acts"><button class="btn pri" data-a="casenote">نوت جديد لهالحالة</button><button class="btn" data-a="editcase">عدّل</button><button class="btn bad" data-a="delcase">احذف الحالة</button></div></section>
+    <h2 style="margin:18px 0 10px">النوتات</h2>${notes||'<p class="empty">لسا ما في نوتات لهالحالة.</p>'}`;
+}
+
+function vNew(){
+  const d=draft(),p=PRM[d.proc],c=d.case&&caseById(d.case);
+  if(d.case&&!c)delete d.case;
+  const cl=p.c;
+  const sec=(t,h)=>h?`<section class="card"><h2>${t}</h2>${h}</section>`:'';
+  const F=fs=>fs.map(f=>fieldHTML(f,d)).join('');
+  const hist=COM.hist.filter(f=>!(f.k==='dxg'&&p.ownDx));
+  const bools=p.f.filter(f=>f.t==='bo'),rest=p.f.filter(f=>f.t!=='bo');
+  const endF=COM.end.filter(f=>(f.k!=='post'||p.post)&&(f.k!=='rx'||p.rx));
+  const nexts=(p.next||[]).map(n=>`<button type="button" class="c sm" data-a="nextsug" data-v="${esc(n)}" dir="ltr">${esc(n)}</button>`).join('');
+  const sts=styles();
+  return `<h1>نوت جديد</h1>
+    ${c?`<div class="casechip">الحالة: <a href="#case-${esc(c.id)}"><bdi>${esc(c.code)}</bdi>${c.label?' · <bdi>'+esc(c.label)+'</bdi>':''}</a><span class="sp"></span><button class="btn" data-a="unlink">فك الربط</button></div>`:''}
+    <div class="comp"><div>
+      ${sec('العيادة والإجراء',`<div class="chips" role="group" aria-label="العيادة">${CL.map(x=>`<button type="button" class="c${x.id===cl?' on':''}" data-a="clinic" data-v="${x.id}" aria-pressed="${x.id===cl}">${x.ar}</button>`).join('')}</div>
+        <div class="fld"><span class="fl">Procedure</span><div class="chips" role="group" aria-label="الإجراء">${PR.filter(x=>x.c===cl).map(x=>`<button type="button" class="c${x.id===d.proc?' on':''}" data-a="proc" data-v="${x.id}" aria-pressed="${x.id===d.proc}" dir="ltr">${esc(x.en)}</button>`).join('')}</div></div>`)}
+      ${sec('الزيارة',`<div class="row">${F(COM.visit)}</div>`)}
+      ${sec('التاريخ الطبي والفحص',`${F(hist.filter(f=>f.k==='mh'))}<div class="row">${F(hist.filter(f=>['mht','cc','rep'].includes(f.k)))}</div>${F(hist.filter(f=>f.k==='asa'))}<div class="row">${F(hist.filter(f=>['bp','pulse','dxg'].includes(f.k)))}</div>${p.kids?F(COM.kids):''}`)}
+      ${sec('تفاصيل الإجراء',F(rest)+(bools.length?`<div style="margin-top:8px">${F(bools)}</div>`:''))}
+      ${(p.la||p.iso)?sec(p.la&&p.iso?'التخدير والعزل':p.la?'التخدير':'العزل',(p.la?F(COM.la):'')+(p.iso?F(COM.iso):'')):''}
+      ${sec('آخر الزيارة',F(endF.filter(f=>f.k!=='notes'))+(nexts?`<div class="chips" style="margin-top:8px" aria-label="اقتراحات للزيارة الجاية">${nexts}</div>`:'')+F(endF.filter(f=>f.k==='notes')))}
+      <div class="acts"><button type="button" class="btn" data-a="savedefs">احفظ اختياراتي المعتادة لهالإجراء</button><button type="button" class="btn bad" data-a="reset">نظّف الفورم</button></div>
+    </div>
+    <aside class="pv" id="pv"><div class="pvh"><label><span class="fl">أسلوب الدكتور</span><select id="stsel" aria-label="أسلوب الدكتور">${sts.map(s=>`<option value="${esc(s.id)}"${s.id===curStyle().id?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label><a class="btn" href="#styles">الأساليب</a></div>
+      <pre class="paper" id="out" aria-live="polite"></pre>
+      <div class="pva"><button class="btn pri" data-a="copy">انسخ النوت</button><button class="btn" data-a="savenote">${c?'احفظه بالحالة':'احفظه بحالة'}</button></div>
+      <p class="mut">النوت بيطلع من اللي علّمته إنت بس. راجعه قبل ما تنسخه.</p></aside></div>
+    <div class="dock"><button class="btn pri" data-a="copy">انسخ النوت</button><button class="btn" data-a="topv">شوف النوت</button></div>`;
+}
+
+const SAMPLES={
+  comp:{proc:'op-comp',pt:'F-1023',mh:'reviewed – no changes',tooth:[36],cls:'II',surf:['M','O'],why:'secondary caries',depth:'moderate',liner:'RMGI',etch:'total-etch',bond:'Single Bond Universal',matrix:'sectional matrix + wedge',mat:'Filtek Z350 XT',shade:'A2',tech:'incremental',fin:['contacts checked','occlusion checked & adjusted','finished & polished'],la:'IANB',agent:'2% lidocaine 1:100,000',carp:1,asp:true,iso:'rubber dam',comp:'none',next:'Class I composite #37'},
+  endo:{proc:'en-acc',pt:'F-77',mh:'reviewed – no changes',tooth:[46],pulp:'symptomatic irreversible pulpitis',peri:'symptomatic apical periodontitis',canals:[{n:'MB',wl:'21',r:'MB cusp'},{n:'ML',wl:'20.5',r:'ML cusp'},{n:'D',wl:'21.5',r:'DB cusp'}],wlm:'apex locator + radiograph',irr:'2.5% NaOCl',med:'calcium hydroxide',temp:'Cavit',la:'IANB + long buccal',agent:'4% articaine 1:100,000',carp:2,iso:'rubber dam',next:'Cleaning & shaping'},
+  cd:{proc:'rp-jr',pt:'CD-12',mh:'reviewed – no changes',blk:true,lip:true,show:'2 mm',plane:true,vdr:70,vdo:67,crm:'bimanual manipulation',rec:'wax',lines:true,shade:'A3',next:'Wax try-in'}};
+let SE=null,sampleK='comp';
+function vStyles(){
+  const cur=S.set.style;
+  const card=s=>`<div class="card"><div class="acts" style="align-items:center"><h2>${esc(s.name)}</h2>${s.id===cur?'<span class="def">الافتراضي</span>':''}</div>
+    ${s.sup?`<span class="mut" dir="ltr">${esc(s.sup)}</span>`:''}
+    <pre class="paper sm">${esc(render(Object.assign({date:today()},SAMPLES.comp),s,S.set))}</pre>
+    <div class="acts">${s.bi?`<button class="btn" data-a="dupstyle" data-s="${esc(s.id)}">انسخه وعدّل عليه</button>`:`<a class="btn" href="#style-${esc(s.id)}">عدّل</a><button class="btn" data-a="sharestyle" data-s="${esc(s.id)}">انسخ كود المشاركة</button>`}
+      ${s.id!==cur?`<button class="btn" data-a="defstyle" data-s="${esc(s.id)}">خليه الافتراضي</button>`:''}</div></div>`;
+  return `<h1>أساليب الدكاترة</h1><p class="lead">كل دكتور إله طريقة بالكتابة. اعمل أسلوب لكل دكتور مرة وحدة: ترتيب النوت، التاريخ، ترقيم الأسنان، الاختصارات، وكلماته اللي بحبها. وبعدين شارك الكود بجروب الدفعة.</p>
+    <div class="acts" style="margin-bottom:14px"><button class="btn pri" data-a="newstyle">أسلوب دكتور جديد</button>${S.styles.length?'<button class="btn" data-a="shareall">انسخ كود كل أساليبي</button>':''}</div>
+    <div class="stl">${S.styles.map(card).join('')}${BUILTIN.map(card).join('')}</div>
+    <section class="card" style="margin-top:14px"><h2>ضيف أسلوب من كود</h2><p class="mut" style="margin:4px 0 8px">الصق الكود اللي وصلك من زميلك (بيبلّش بـ PN1:).</p>
+      <textarea id="imp" dir="ltr" placeholder="PN1:..." aria-label="كود الأسلوب"></textarea><div class="acts" style="margin-top:8px"><button class="btn pri" data-a="importstyle">ضيف</button></div></section>`;
+}
+const BASES=[['lab','منسّق'],['soap','SOAP'],['nar','فقرة وحدة'],['brief','مختصر'],['tpl','قالب خاص']];
+const DFS=[['dmy','27/11/2026'],['dot','27.11.2026'],['mon','27 Nov 2026'],['iso','2026-11-27']];
+const NOTS=[['fdi','FDI #36'],['uni','Universal #19'],['pal','Palmer LL6']];
+function vStyle(){
+  if(!SE||SE.id!==arg){const s=S.styles.find(x=>x.id===arg);SE=s?JSON.parse(JSON.stringify(s)):null}
+  if(!SE)return `<a class="back" href="#styles">→ الأساليب</a><p class="empty">هالأسلوب مش موجود.</p>`;
+  const s=SE,chs=(k,o)=>`<div class="chips">${o.map(([v,l])=>`<button type="button" class="c${s[k]===v?' on':''}" data-se="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${esc(l)}</button>`).join('')}</div>`;
+  const tg=(k,l)=>`<button type="button" class="tg${s[k]?' on':''}" data-se="${k}" data-b="1" aria-pressed="${!!s[k]}" style="direction:rtl;justify-content:flex-start"><span class="bx" style="order:0"></span><span>${l}</span></button>`;
+  return `<a class="back" href="#styles">→ الأساليب</a><h1>أسلوب دكتور</h1>
+   <div class="ed"><div>
+    <section class="card"><div class="row"><label class="fld"><span class="fl">اسم الأسلوب</span><input type="text" data-se="name" value="${esc(s.name)}" placeholder="مثلاً: د. أحمد – عصب"></label>
+      <label class="fld"><span class="fl">اسم الدكتور بالتوقيع</span><input type="text" dir="ltr" data-se="sup" value="${esc(s.sup)}" placeholder="Dr. Ahmad"></label></div></section>
+    <section class="card"><h2>شكل النوت</h2>${chs('base',BASES)}
+      <div class="fld"><span class="fl" style="direction:rtl;text-align:start">التاريخ</span>${chs('df',DFS)}</div>
+      <div class="fld"><span class="fl" style="direction:rtl;text-align:start">ترقيم الأسنان</span>${chs('not',NOTS)}</div>
+      <div style="margin-top:8px">${tg('abbr','اختصارات (Pt, Tx, LA, MH, RD, WL...)')}${tg('sig','سطر التوقيع (اسمك واسم الدكتور)')}${s.base==='lab'||s.base==='brief'?tg('up','العناوين بأحرف كابيتال'):''}${s.base==='soap'?tg('soapAll','اكتب S O A P حتى لو فاضية'):''}</div></section>
+    ${s.base==='tpl'?`<section class="card"><h2>القالب</h2><p class="mut" style="margin:4px 0 8px">اكتب النوت زي ما بدّه الدكتور بالضبط، وحط الأقواس مكان المعلومات. السطر اللي معلوماته فاضية بنشال لحاله.</p>
+      <div class="chips">${PH.map(k=>`<button type="button" class="c sm" data-a="ins" data-v="{${k}}" dir="ltr">{${k}}</button>`).join('')}</div>
+      <textarea id="tpl" dir="ltr" data-se="tpl" style="min-height:190px;margin-top:10px" placeholder="Date: {date}&#10;Tx: {procedure}&#10;{details}&#10;Next visit: {next}">${esc(s.tpl)}</textarea></section>`:''}
+    <section class="card"><h2>سطور ثابتة</h2><label class="fld"><span class="fl" style="direction:rtl;text-align:start">أول سطر</span><input type="text" dir="ltr" data-se="open" value="${esc(s.open)}" placeholder="e.g. Progress note – Endodontic clinic"></label>
+      <label class="fld"><span class="fl" style="direction:rtl;text-align:start">آخر سطر</span><input type="text" dir="ltr" data-se="close" value="${esc(s.close)}" placeholder="e.g. Pt dismissed in good condition."></label></section>
+    <section class="card"><h2>كلمات الدكتور</h2><p class="mut" style="margin:4px 0 6px">إذا الدكتور بحب كلمة معينة، بدّلها هون. مثلاً: Rubber dam ← RD applied.</p>
+      ${(s.rep||[]).map((r,i)=>`<div class="rep"><input type="text" data-ri="${i}" data-rf="0" value="${esc(r[0])}" placeholder="from"><span>→</span><input type="text" data-ri="${i}" data-rf="1" value="${esc(r[1])}" placeholder="to"><button type="button" class="x" data-a="delrep" data-i="${i}" aria-label="احذف">✕</button></div>`).join('')}
+      <div class="acts" style="margin-top:8px"><button type="button" class="btn" data-a="addrep">ضيف كلمة</button></div></section>
+    <div class="acts"><button class="btn pri" data-a="savestyle">احفظ الأسلوب</button><button class="btn" data-a="sharestyle" data-s="${esc(s.id)}">انسخ كود المشاركة</button><button class="btn bad" data-a="delstyle">احذف</button></div>
+   </div>
+   <aside class="pv"><div class="pvh"><label><span class="fl">جرّب على</span><select id="smp"><option value="comp"${sampleK==='comp'?' selected':''}>حشوة كومبوزت</option><option value="endo"${sampleK==='endo'?' selected':''}>عصب</option><option value="cd"${sampleK==='cd'?' selected':''}>طقم كامل</option></select></label></div>
+     <pre class="paper" id="sout"></pre><p class="mut">هاد مثال. النوت الحقيقي بيطلع من اللي بتعبّيه.</p></aside></div>`;
+}
+function updStyle(){const o=$('#sout');if(o&&SE)o.textContent=render(Object.assign({date:today()},SAMPLES[sampleK]),SE,S.set)}
+
+function vSettings(){
+  return `<h1>الإعدادات</h1>
+   <section class="card"><h2>اسمك</h2><label class="fld"><span class="fl" style="direction:rtl;text-align:start">بيطلع بسطر التوقيع</span><input type="text" dir="ltr" id="stname" value="${esc(S.set.student)}" placeholder="e.g. Mohammed B."></label>
+     <label class="fld"><span class="fl" style="direction:rtl;text-align:start">الأسلوب الافتراضي</span><select id="defst">${styles().map(s=>`<option value="${esc(s.id)}"${s.id===S.set.style?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label></section>
+   <section class="card"><h2>نسخة احتياطية</h2><p class="mut" style="margin:4px 0 10px">حالاتك وأساليبك محفوظة على هالجهاز بس. نزّل نسخة عشان تنقلها لجهاز ثاني أو ما تضيع.</p>
+     <div class="acts"><button class="btn pri" data-a="backup">نزّل نسخة</button><button class="btn" data-a="copybackup">انسخها كنص</button>
+     <label class="btn">استرجع من ملف<input type="file" id="restf" accept=".json,application/json" hidden></label></div>
+     <textarea id="restt" dir="ltr" placeholder="أو الصق النسخة هون" style="margin-top:10px" aria-label="نسخة احتياطية"></textarea>
+     <div class="acts" style="margin-top:8px"><button class="btn" data-a="restore">استرجع من النص</button></div>
+     <p class="mut">الاسترجاع بيبدّل البيانات اللي على هالجهاز.</p></section>
+   <section class="card"><h2>امسح كل إشي</h2><p class="mut" style="margin:4px 0 10px">بيمسح كل الحالات والأساليب من هالجهاز.</p><button class="btn bad" data-a="wipe">امسح كل البيانات</button></section>`;
+}
+
+/* ---------- sheet: tooth chart, new case, case picker ---------- */
+function openSheet(h){const s=$('#sheet');s.innerHTML=`<div class="in" role="dialog" aria-modal="true">${h}</div>`;s.hidden=false;document.body.style.overflow='hidden';const f=s.querySelector('input,button');if(f)f.focus({preventScroll:true})}
+function closeSheet(){const s=$('#sheet');s.hidden=true;s.innerHTML='';document.body.style.overflow=''}
+let pick={multi:0,pri:0};
+function sheetTeeth(){
+  const sel=new Set(D.tooth||[]);
+  const P=pick.pri?[[55,54,53,52,51],[61,62,63,64,65],[85,84,83,82,81],[71,72,73,74,75]]:[[18,17,16,15,14,13,12,11],[21,22,23,24,25,26,27,28],[48,47,46,45,44,43,42,41],[31,32,33,34,35,36,37,38]];
+  const b=(n,i)=>`<button type="button" class="${sel.has(n)?'on':''}${i===0?' gap':''}" data-a="tooth" data-v="${n}">${n}</button>`;
+  return `<h2>اختار السن</h2><p class="mut" style="margin:0">ترقيم FDI · يمين المريض على اليسار</p>
+    <div class="chips" style="margin:10px 0"><button type="button" class="c sm${pick.pri?'':' on'}" data-a="dent" data-v="0">دائمة</button><button type="button" class="c sm${pick.pri?' on':''}" data-a="dent" data-v="1">لبنية</button></div>
+    <div class="tl"><span>R</span><span>Upper</span><span>L</span></div>
+    <div class="tc${pick.pri?' pri':''}">${P[0].map((n,i)=>b(n,-1)).join('')}${P[1].map((n,i)=>b(n,i)).join('')}</div>
+    <div class="tc${pick.pri?' pri':''}">${P[2].map((n,i)=>b(n,-1)).join('')}${P[3].map((n,i)=>b(n,i)).join('')}</div>
+    <div class="tl"><span>R</span><span>Lower</span><span>L</span></div>
+    <div class="acts" style="margin-top:12px"><button type="button" class="btn pri" data-a="closesheet">تم</button>${sel.size?'<button type="button" class="btn" data-a="clearteeth">شيل الاختيار</button>':''}</div>`;
+}
+function sheetCase(c,after){
+  return `<h2>${c?'عدّل الحالة':'حالة جديدة'}</h2>
+    <label class="fld"><span class="fl" style="direction:rtl;text-align:start">رقم الملف أو أول حروف الاسم</span><input type="text" dir="ltr" id="nc-code" value="${esc(c?c.code:'')}" placeholder="e.g. F-1023 or A.K."></label>
+    <label class="fld"><span class="fl" style="direction:rtl;text-align:start">شو الحالة (اختياري)</span><input type="text" dir="ltr" id="nc-label" value="${esc(c?c.label:'')}" placeholder="e.g. #36 RCT, upper & lower CD"></label>
+    <div class="fld"><span class="fl" style="direction:rtl;text-align:start">العيادة</span><div class="chips" id="nc-cl">${CL.map(x=>`<button type="button" class="c sm${(c?c.clinic:(D&&PRM[D.proc]?PRM[D.proc].c:'op'))===x.id?' on':''}" data-a="ncl" data-v="${x.id}">${x.ar}</button>`).join('')}</div></div>
+    <div class="acts" style="margin-top:14px"><button type="button" class="btn pri" data-a="${c?'savecase':'addcase'}" data-after="${after||''}">${c?'احفظ':after==='save'?'ضيف واحفظ النوت فيها':'ضيف وابدأ نوت'}</button><button type="button" class="btn" data-a="closesheet">إلغاء</button></div>`;
+}
+function sheetPick(){
+  const cs=S.cases.slice().sort((a,b)=>b.upd-a.upd);
+  return `<h2>بأي حالة بدك تحفظه؟</h2>
+    ${cs.length?`<div style="display:grid;gap:8px;margin:10px 0">${cs.slice(0,30).map(c=>`<button type="button" class="btn" style="justify-content:space-between" data-a="pickcase" data-c="${esc(c.id)}"><bdi>${esc(c.code||'بدون رقم')}${c.label?' · '+esc(c.label):''}</bdi><span class="chip">${esc(CLM[c.clinic].ar)}</span></button>`).join('')}</div>`:'<p class="mut">لسا ما عندك حالات.</p>'}
+    <div class="acts"><button type="button" class="btn pri" data-a="newcase" data-after="save">حالة جديدة</button><button type="button" class="btn" data-a="closesheet">إلغاء</button></div>`;
+}
+let ncClinic=null;
+
+/* ---------- actions ---------- */
+function setProc(id){
+  const p=PRM[id];if(!p)return;
+  const keep={};for(const k of ['case','pt','age','sex','date','cc','rep','mh','mht','asa','bp','pulse','la','agent','carp','asp','iso','comp','compt','post','rx','notes','frankl','bm','tooth','canals','crown','arch'])if(D[k]!=null)keep[k]=D[k];
+  D=Object.assign({proc:id},keep);applyDefs(D);D.next=undefined;render2();
+}
+function guessProc(cl,next,prev){
+  const ps=PR.filter(p=>p.c===cl),t=String(next||'').toLowerCase();
+  if(t){const core=p=>p.en.replace(/^CD – /,'').toLowerCase();const hit=ps.find(p=>t.startsWith(core(p))||core(p).startsWith(t)||core(p).includes(t)||t.includes(core(p)));if(hit)return hit.id}
+  if(prev&&PRM[prev]&&PRM[prev].c===cl)return prev;
+  return ps[0].id;
+}
+function noteForCase(c){
+  const last=c.notes[c.notes.length-1],ld=last&&last.d||{};
+  D=fresh(guessProc(c.clinic,ld.next,last&&last.proc),{case:c.id,pt:c.code,age:ld.age,sex:ld.sex});
+  for(const k of ['tooth','canals','crown','arch','quad','area','asa','mht','frankl'])if(ld[k]!=null&&D[k]==null)D[k]=JSON.parse(JSON.stringify(ld[k]));
+  if(ld.mh)D.mh='reviewed – no changes';
+  S.draft=D;save();location.hash='#new';if(view==='new')render2();
+}
+function saveNoteTo(c){
+  const t=text();
+  c.notes.push({id:uid(),at:Date.now(),date:D.date,proc:D.proc,style:curStyle().id,text:t,d:JSON.parse(JSON.stringify(D))});
+  c.upd=Date.now();D.case=c.id;S.draft=D;save(true);closeSheet();render2();toast('انحفظ النوت بالحالة '+(c.code||''));
+}
+function addCase(after){
+  const code=$('#nc-code').value.trim(),label=$('#nc-label').value.trim();
+  const c={id:uid(),code:code.slice(0,60),label:label.slice(0,120),clinic:ncClinic||'op',at:Date.now(),upd:Date.now(),notes:[]};
+  S.cases.unshift(c);save(true);closeSheet();
+  if(after==='save'){saveNoteTo(c);return}
+  noteForCase(c);
+}
+
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-a],[data-k],[data-se]');if(!b||b.disabled)return;
+  const a=b.dataset.a;
+  /* composer field chips and toggles */
+  if(!a&&b.dataset.k&&view==='new'){
+    const k=b.dataset.k;
+    if(b.dataset.b){D[k]=!(D[k]===true);b.classList.toggle('on',D[k]);b.setAttribute('aria-pressed',D[k])}
+    else if(b.dataset.m){const arr=Array.isArray(D[k])?D[k]:(D[k]=[]);const v=b.dataset.v,i=arr.indexOf(v);if(i>-1)arr.splice(i,1);else arr.push(v);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0)}
+    else if(b.dataset.v!=null){const v=b.dataset.v;D[k]=D[k]===v?undefined:v;b.parentElement.querySelectorAll('.c').forEach(x=>{const on=x.dataset.v===D[k];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
+    upd();return;
+  }
+  /* style editor chips and toggles */
+  if(!a&&b.dataset.se&&view==='style'){
+    const k=b.dataset.se;
+    if(b.dataset.b){SE[k]=SE[k]?0:1;if(k==='soapAll'||k==='up'||k==='abbr'||k==='sig'){b.classList.toggle('on',!!SE[k]);b.setAttribute('aria-pressed',!!SE[k]);updStyle()}return}
+    if(b.dataset.v!=null){SE[k]=b.dataset.v;keepScroll(()=>render2())}
+    return;
+  }
+  switch(a){
+    case 'clinic':{const cl=b.dataset.v;const last=PR.find(p=>p.c===cl);setProc(last.id);break}
+    case 'proc':setProc(b.dataset.v);break;
+    case 'nextsug':{D.next=b.dataset.v;const i=document.querySelector('[data-k="next"]');if(i)i.value=D.next;upd();break}
+    case 'pick':pick.multi=+b.dataset.multi;pick.pri=(D.tooth||[]).some(n=>n>50)?1:0;openSheet(sheetTeeth());break;
+    case 'dent':pick.pri=+b.dataset.v;$('#sheet .in').innerHTML=sheetTeeth();break;
+    case 'tooth':{const n=+b.dataset.v;let t=(D.tooth||[]).slice();if(pick.multi){const i=t.indexOf(n);if(i>-1)t.splice(i,1);else t.push(n)}else t=t[0]===n&&t.length===1?[]:[n];
+      D.tooth=t;const i=document.querySelector('[data-t="tooth"]');if(i)i.value=t.join(', ');upd();if(!pick.multi&&t.length){closeSheet();break}$('#sheet .in').innerHTML=sheetTeeth();break}
+    case 'clearteeth':D.tooth=[];{const i=document.querySelector('[data-t="tooth"]');if(i)i.value=''}upd();$('#sheet .in').innerHTML=sheetTeeth();break;
+    case 'closesheet':closeSheet();break;
+    case 'addcan':(D.canals||(D.canals=[])).push({});keepScroll(()=>render2());break;
+    case 'delcan':D.canals.splice(+b.dataset.i,1);keepScroll(()=>render2());break;
+    case 'sugcan':{const s=suggestCanals(D.tooth);if(!s){toast('اختار السن الأول');break}const old=D.canals||[];D.canals=s.map(n=>Object.assign({},old.find(c=>c.n===n)||{},{n}));keepScroll(()=>render2());break}
+    case 'copy':{const ok=await copyText(text());toast(ok?'انسخ النوت ✓':'ما زبط النسخ، علّم النص وانسخه');break}
+    case 'topv':document.getElementById('pv').scrollIntoView({behavior:'smooth',block:'start'});break;
+    case 'savenote':{const c=D.case&&caseById(D.case);if(c)saveNoteTo(c);else openSheet(sheetPick());break}
+    case 'pickcase':{const c=caseById(b.dataset.c);if(c)saveNoteTo(c);break}
+    case 'unlink':delete D.case;upd();render2();break;
+    case 'savedefs':{const p=PRM[D.proc],keys=p.f.map(f=>f.k).filter(k=>k!=='tooth'&&k!=='canals').concat(['la','agent','carp','asp','iso']);const o={};for(const k of keys)if(D[k]!=null&&D[k]!==''&&!(Array.isArray(D[k])&&!D[k].length))o[k]=JSON.parse(JSON.stringify(D[k]));S.defs[D.proc]=o;save();toast('انحفظت اختياراتك لـ '+p.en);break}
+    case 'reset':if(armed(b,'متأكد؟ اضغط كمان')){D=fresh(D.proc,D);S.draft=D;save();render2();toast('نظّفت الفورم')}break;
+    case 'newcase':ncClinic=D&&PRM[D.proc]?PRM[D.proc].c:'op';openSheet(sheetCase(null,b.dataset.after));break;
+    case 'ncl':ncClinic=b.dataset.v;b.parentElement.querySelectorAll('.c').forEach(x=>x.classList.toggle('on',x===b));break;
+    case 'addcase':addCase(b.dataset.after);break;
+    case 'quick':D=fresh(D?D.proc:'op-comp');S.draft=D;save();break;
+    case 'casenote':{const c=caseById(arg);if(c)noteForCase(c);break}
+    case 'editcase':{const c=caseById(arg);if(c){ncClinic=c.clinic;openSheet(sheetCase(c))}break}
+    case 'savecase':{const c=caseById(arg);if(c){c.code=$('#nc-code').value.trim().slice(0,60);c.label=$('#nc-label').value.trim().slice(0,120);c.clinic=ncClinic||c.clinic;save(true);closeSheet();render2()}break}
+    case 'delcase':if(armed(b,'رح تنحذف الحالة ونوتاتها. اضغط كمان')){S.cases=S.cases.filter(c=>c.id!==arg);if(D&&D.case===arg)delete D.case;save(true);location.hash='#cases'}break;
+    case 'copynote':{const c=caseById(arg),n=c&&c.notes.find(x=>x.id===b.dataset.n);if(n){const ok=await copyText(n.text);toast(ok?'انسخ ✓':'ما زبط النسخ')}break}
+    case 'reuse':{const c=caseById(arg),n=c&&c.notes.find(x=>x.id===b.dataset.n);if(n&&n.d){D=Object.assign(JSON.parse(JSON.stringify(n.d)),{date:today(),case:c.id});S.draft=D;save();location.hash='#new'}break}
+    case 'delnote':if(armed(b,'متأكد؟')){const c=caseById(arg);if(c){c.notes=c.notes.filter(x=>x.id!==b.dataset.n);save(true);render2()}}break;
+    case 'fc':filt.c=b.dataset.v;render2();break;
+    /* styles */
+    case 'newstyle':{const s=normStyle({name:'د. ',base:'lab',sig:1});S.styles.push(s);save(true);SE=null;location.hash='#style-'+s.id;break}
+    case 'dupstyle':{const o=styleById(b.dataset.s);const s=normStyle(Object.assign({},o,{id:uid(),name:o.name+' (نسخة)'}));S.styles.push(s);save(true);SE=null;location.hash='#style-'+s.id;break}
+    case 'defstyle':S.set.style=b.dataset.s;save(true);render2();toast('صار الأسلوب الافتراضي');break;
+    case 'sharestyle':{const s=view==='style'&&SE&&SE.id===b.dataset.s?SE:styleById(b.dataset.s);const o=Object.assign({},s);delete o.id;delete o.bi;const ok=await copyText('PN1:'+b64e(JSON.stringify(o)));toast(ok?'انسخ الكود، الصقه بالجروب':'ما زبط النسخ');break}
+    case 'shareall':{const ok=await copyText('PN1:'+b64e(JSON.stringify({styles:S.styles.map(s=>{const o=Object.assign({},s);delete o.id;return o})})));toast(ok?'انسخ كود كل أساليبك':'ما زبط النسخ');break}
+    case 'importstyle':{const raw=($('#imp').value||'').trim().replace(/\s+/g,'');if(!raw.startsWith('PN1:')){toast('الكود لازم يبلّش بـ PN1:');break}
+      try{const o=JSON.parse(b64d(raw.slice(4)));const arr=Array.isArray(o.styles)?o.styles:[o];let n=0;
+        for(const x of arr){const s=normStyle(Object.assign({},x,{id:uid()}));if(!s)continue;if(styles().some(y=>y.name===s.name))s.name+=' (2)';S.styles.push(s);n++}
+        save(true);render2();toast(n===1?'انضاف أسلوب':'انضاف '+n+' أساليب')}catch(e){toast('الكود مش صحيح')}break}
+    case 'savestyle':{const i=S.styles.findIndex(x=>x.id===SE.id);const s=normStyle(SE);if(i>-1)S.styles[i]=s;else S.styles.push(s);SE=JSON.parse(JSON.stringify(s));save(true);toast('انحفظ الأسلوب');break}
+    case 'delstyle':if(armed(b,'متأكد؟ اضغط كمان')){S.styles=S.styles.filter(x=>x.id!==SE.id);if(S.set.style===SE.id)S.set.style='b-lab';SE=null;save(true);location.hash='#styles'}break;
+    case 'addrep':(SE.rep||(SE.rep=[])).push(['','']);keepScroll(()=>render2());break;
+    case 'delrep':SE.rep.splice(+b.dataset.i,1);keepScroll(()=>render2());updStyle();break;
+    case 'ins':{const t=$('#tpl');if(t){const s=t.selectionStart??t.value.length,e=t.selectionEnd??s;t.value=t.value.slice(0,s)+b.dataset.v+t.value.slice(e);t.focus();t.selectionStart=t.selectionEnd=s+b.dataset.v.length;SE.tpl=t.value;updStyle()}break}
+    /* settings */
+    case 'backup':{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='progress-notes-backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);break}
+    case 'copybackup':{const ok=await copyText(JSON.stringify(S));toast(ok?'انسخت النسخة':'ما زبط النسخ');break}
+    case 'restore':{const t=($('#restt').value||'').trim();if(!t){toast('الصق النسخة الأول');break}if(!armed(b,'رح تتبدّل بياناتك. اضغط كمان'))break;restore(t);break}
+    case 'wipe':if(armed(b,'رح ينمسح كل إشي. اضغط كمان')){S=blank();D=null;save(true);render2();toast('انمسح كل إشي')}break;
+  }
+});
+function keepScroll(fn){const y=window.scrollY;fn();window.scrollTo(0,y)}
+function restore(t){try{const o=JSON.parse(t);if(!o||!Array.isArray(o.cases))throw 0;S=norm(o);D=null;save(true);render2();toast('رجعت البيانات')}catch(e){toast('النسخة مش صحيحة')}}
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(view==='new'){
+    if(t.dataset.t==='tooth'){D.tooth=parseTeeth(t.value);upd();return}
+    if(t.dataset.ci!=null){const c=(D.canals||(D.canals=[]))[+t.dataset.ci];if(c){c[t.dataset.cf]=t.value;upd()}return}
+    if(t.dataset.k){D[t.dataset.k]=t.value;upd();return}
+  }
+  if(view==='style'&&SE){
+    if(t.dataset.ri!=null){SE.rep[+t.dataset.ri][+t.dataset.rf]=t.value;updStyle();return}
+    if(t.dataset.se){SE[t.dataset.se]=t.value;updStyle();return}
+  }
+  if(t.id==='q'){filt.q=t.value;const p=t.selectionStart;render2();const q=$('#q');if(q){q.focus();q.setSelectionRange(p,p)}return}
+  if(t.id==='stname'){S.set.student=t.value.slice(0,80);save()}
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target;
+  if(t.id==='stsel'&&D){D.style=t.value;upd()}
+  else if(t.id==='smp'){sampleK=t.value;updStyle()}
+  else if(t.id==='defst'){S.set.style=t.value;save();toast('تغيّر الأسلوب الافتراضي')}
+  else if(t.id==='restf'&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>restore(String(r.result));r.readAsText(t.files[0])}
+  else if(t.type==='date'&&t.dataset.k&&view==='new'){D[t.dataset.k]=t.value;upd()}
+});
+$('#sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+addEventListener('hashchange',route);
+
+/* install as an app */
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst').hidden=false});
+$('#inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#inst').hidden=true});
+addEventListener('appinstalled',()=>{$('#inst').hidden=true});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+route();
+}
+</script>
+</body>
+</html>
